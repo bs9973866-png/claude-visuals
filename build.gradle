@@ -27,3 +27,13 @@ java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'claudevisuals-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
