@@ -93,6 +93,12 @@ public final class Gfx {
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, circle, x, y, u, v, r, r, r * 2, r * 2, color);
     }
 
+    /** Vertical gradient. */
+    public void gradient(float x, float y, float w, float h, int top, int bottom) {
+        ctx.fillGradient(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), apply(top, 1f),
+                apply(bottom, 1f));
+    }
+
     public void circle(float cx, float cy, float r, int color) {
         round(cx - r, cy - r, r * 2, r * 2, r, color);
     }

@@ -2,7 +2,9 @@ package dev.claude.visuals;
 
 import dev.claude.visuals.module.Modules;
 import dev.claude.visuals.screen.ClickGuiScreen;
+import dev.claude.visuals.screen.HandEditorScreen;
 import dev.claude.visuals.screen.HudEditorScreen;
+import dev.claude.visuals.world.WorldFx;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.MinecraftClient;
 import org.lwjgl.glfw.GLFW;
@@ -16,6 +18,7 @@ public class ClaudeVisuals implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+        WorldFx.init();
     }
 
     public static void tick(MinecraftClient client) {
@@ -23,11 +26,13 @@ public class ClaudeVisuals implements ClientModInitializer {
         if (down && !openKeyWasDown) {
             if (client.currentScreen == null && client.player != null) {
                 client.setScreen(new ClickGuiScreen());
-            } else if (client.currentScreen instanceof ClickGuiScreen || client.currentScreen instanceof HudEditorScreen) {
+            } else if (client.currentScreen instanceof ClickGuiScreen || client.currentScreen instanceof HudEditorScreen
+                    || client.currentScreen instanceof HandEditorScreen) {
                 client.setScreen(null);
             }
         }
         openKeyWasDown = down;
+        WorldFx.tick(client);
 
         if (client.player != null) {
             double x = client.player.getX(), z = client.player.getZ();

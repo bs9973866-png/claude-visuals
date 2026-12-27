@@ -23,9 +23,21 @@ public final class Modules {
     public static final ModuleListElement LIST = new ModuleListElement();
     public static final TargetHudElement TARGET = new TargetHudElement();
     public static final CrosshairModule CROSSHAIR = new CrosshairModule();
+    public static final SwingModule SWING = new SwingModule();
+    public static final ViewModelModule VIEWMODEL = new ViewModelModule();
+    public static final ZoomModule ZOOM = new ZoomModule();
+    public static final AtmosphereModule ATMOSPHERE = new AtmosphereModule();
+    public static final TargetEspModule TARGET_ESP = new TargetEspModule();
+    public static final Module CHINA_HAT =
+            new Module("chinahat", "China Hat", "Шляпа (вид от 3 лица)", Category.WORLD, false);
+    public static final Module JUMP_CIRCLES =
+            new Module("jumpcircles", "Jump Circles", "Круги при прыжке", Category.WORLD, false);
+    public static final Module HIT_SPARKS =
+            new Module("hitsparks", "Hit Sparks", "Искры при ударе", Category.WORLD, false);
     public static final Module NOTIFICATIONS =
             new Module("notifications", "Notifications", "Всплывашки о модулях", Category.MISC, true);
 
     public static final List<Module> ALL =
-            List.of(WATERMARK, INFO, COORDS, KEYSTROKES, SPEED, CLOCK, LIST, TARGET, CROSSHAIR, NOTIFICATIONS);
+            List.of(WATERMARK, INFO, COORDS, KEYSTROKES, SPEED, CLOCK, LIST, TARGET, CROSSHAIR, SWING,
+                    VIEWMODEL, ZOOM, ATMOSPHERE, TARGET_ESP, CHINA_HAT, JUMP_CIRCLES, HIT_SPARKS, NOTIFICATIONS);
 }
