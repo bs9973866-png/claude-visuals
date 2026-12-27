@@ -34,10 +34,13 @@ public final class Modules {
             new Module("jumpcircles", "Jump Circles", "Круги при прыжке", Category.WORLD, false);
     public static final Module HIT_SPARKS =
             new Module("hitsparks", "Hit Sparks", "Искры при ударе", Category.WORLD, false);
+    public static final SkyModule SKY = new SkyModule();
+    public static final BlockOutlineModule BLOCK_OUTLINE = new BlockOutlineModule();
     public static final Module NOTIFICATIONS =
             new Module("notifications", "Notifications", "Всплывашки о модулях", Category.MISC, true);
 
     public static final List<Module> ALL =
             List.of(WATERMARK, INFO, COORDS, KEYSTROKES, SPEED, CLOCK, LIST, TARGET, CROSSHAIR, SWING,
-                    VIEWMODEL, ZOOM, ATMOSPHERE, TARGET_ESP, CHINA_HAT, JUMP_CIRCLES, HIT_SPARKS, NOTIFICATIONS);
+                    VIEWMODEL, ZOOM, ATMOSPHERE, TARGET_ESP, CHINA_HAT, JUMP_CIRCLES, HIT_SPARKS, SKY,
+                    BLOCK_OUTLINE, NOTIFICATIONS);
 }

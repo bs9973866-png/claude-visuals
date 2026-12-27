@@ -8,6 +8,7 @@
 - Визуалы: Target HUD, Crosshair (свой прицел со шкалой удара)
 - Swing Animation (6 стилей), View Model с редактором рук мышкой, Zoom на **C**
 - Мир: Atmosphere (снег, сугробы, дождь), Target ESP, China Hat, Jump Circles, Hit Sparks
+- Custom Sky (5 тем, северное сияние, звёзды), Block Outline
 - Редактор HUD: перетаскивание, привязка к краям и центру, сброс
 - Оформление: акцент, прозрачность, скругление, размер, скорость анимаций
 

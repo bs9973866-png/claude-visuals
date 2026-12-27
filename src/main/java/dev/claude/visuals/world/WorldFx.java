@@ -7,6 +7,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.world.World;
 import org.joml.Vector3f;
 
 /** Entry point for everything drawn in the 3D world. */
@@ -18,6 +19,8 @@ public final class WorldFx {
 
     public static void init() {
         WorldRenderEvents.AFTER_ENTITIES.register(WorldFx::render);
+        // Returning false hides the vanilla outline.
+        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, state) -> !Modules.BLOCK_OUTLINE.enabled);
     }
 
     public static void tick(MinecraftClient mc) {
@@ -49,6 +52,11 @@ public final class WorldFx {
         var pos = camera.getCameraPos();
         Shapes shapes = new Shapes(context.consumers().getBuffer(RenderLayers.debugQuads()),
                 context.matrices().peek(), pos.x, pos.y, pos.z, right, up);
+
+        if (Modules.SKY.enabled && Modules.SKY.aurora.on() && world.getRegistryKey() == World.OVERWORLD) {
+            Aurora.render(shapes, mc.options.getViewDistance().getValue());
+        }
+        if (Modules.BLOCK_OUTLINE.enabled) Outline.render(shapes, mc, dt);
 
         if (Modules.ATMOSPHERE.enabled) {
             // 1 at noon, about 0.25 at midnight.
