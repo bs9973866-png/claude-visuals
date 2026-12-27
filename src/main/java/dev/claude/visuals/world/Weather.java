@@ -89,10 +89,10 @@ final class Weather {
                 double lean = wind * len / Math.max(1, fall);
                 s.streak(d.x, d.y, d.z, d.x - lean, d.y + len, d.z - lean * 0.4, 0.018f * size,
                         Shapes.alpha(color, 0.65f * fade), Shapes.alpha(color, 0));
-            } else if (near < 49 && d.size > 1f) {
-                flake(s, d, 0.07f * d.size * size, time * 0.6f + d.phase, Shapes.alpha(color, 0.95f * fade));
+            } else if (near < 81 && d.size > 0.95f) {
+                flake(s, d, 0.12f * d.size * size, time * 0.6f + d.phase, Shapes.alpha(color, 0.95f * fade));
             } else {
-                s.glow(d.x, d.y, d.z, 0.045f * d.size * size, Shapes.alpha(color, 0.95f * fade));
+                s.glow(d.x, d.y, d.z, 0.065f * d.size * size, Shapes.alpha(color, 0.95f * fade));
             }
         }
 
