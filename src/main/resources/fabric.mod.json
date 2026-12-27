@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "claudevisuals",
+  "version": "${version}",
+  "name": "Claude Visuals",
+  "description": "Smooth ClickGUI and animated HUD.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.claude.visuals.ClaudeVisuals"] },
+  "mixins": ["claudevisuals.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,42 @@
+package dev.claude.visuals.module;
+
+/** A numeric value shown as a toggle, slider or colour picker. */
+public final class Setting {
+    public enum Type { TOGGLE, SLIDER, COLOR }
+
+    public final String id, name;
+    public final Type type;
+    public final float min, max, step;
+    public float value;
+
+    private Setting(String id, String name, Type type, float value, float min, float max, float step) {
+        this.id = id;
+        this.name = name;
+        this.type = type;
+        this.min = min;
+        this.max = max;
+        this.step = step;
+        this.value = value;
+    }
+
+    public static Setting toggle(String id, String name, boolean def) {
+        return new Setting(id, name, Type.TOGGLE, def ? 1 : 0, 0, 1, 1);
+    }
+
+    public static Setting slider(String id, String name, float def, float min, float max, float step) {
+        return new Setting(id, name, Type.SLIDER, def, min, max, step);
+    }
+
+    public static Setting color(String id, String name, int def, int count) {
+        return new Setting(id, name, Type.COLOR, def, 0, count - 1, 1);
+    }
+
+    public boolean on() {
+        return value > 0.5f;
+    }
+
+    public void set(float v) {
+        float snapped = min + Math.round((v - min) / step) * step;
+        value = Math.max(min, Math.min(max, snapped));
+    }
+}
