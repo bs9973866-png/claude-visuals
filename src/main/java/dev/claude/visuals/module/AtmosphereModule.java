@@ -2,7 +2,7 @@ package dev.claude.visuals.module;
 
 public final class AtmosphereModule extends Module {
     public final Setting weather = add(Setting.mode("weather", "Погода", 0, "Снег", "Дождь"));
-    public final Setting amount = add(Setting.slider("amount", "Густота", 500, 100, 1500, 50));
+    public final Setting amount = add(Setting.slider("amount", "Густота", 700, 100, 1500, 50));
     public final Setting size = add(Setting.slider("size", "Размер, %", 100, 50, 200, 10));
     public final Setting fall = add(Setting.slider("fall", "Скорость, %", 100, 30, 300, 10));
     public final Setting wind = add(Setting.slider("wind", "Ветер, %", 40, 0, 200, 10));
