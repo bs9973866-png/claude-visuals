@@ -23,24 +23,22 @@ public class SmokeTest implements FabricClientGameTest {
             context.runOnClient(client -> {
                 for (Module m : Modules.ALL) m.enabled = true;
             });
-            context.waitTicks(100);
-            context.takeScreenshot("snow");
-
-            context.runOnClient(client -> Modules.ATMOSPHERE.weather.value = 1);
-            context.waitTicks(40);
-            context.takeScreenshot("rain");
-
             context.runOnClient(client -> {
-                Modules.ATMOSPHERE.weather.value = 0;
-                client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+                Modules.ATMOSPHERE.enabled = false;
+                Modules.TARGET_ESP.enabled = false;
             });
-            context.waitTicks(40);
-            context.takeScreenshot("third");
+            world.getServer().runCommand("kill @e[type=zombie]");
+            world.getServer().runCommand("execute at @p run tp @p ~ ~ ~ 0 -25");
+            context.waitTicks(100);
+            context.takeScreenshot("sky");
 
-            context.runOnClient(client -> client.options.setPerspective(Perspective.FIRST_PERSON));
-            context.setScreen(HandEditorScreen::new);
+            context.runOnClient(client -> Modules.SKY.preset.value = 1);
             context.waitTicks(20);
-            context.takeScreenshot("hands");
+            context.takeScreenshot("sunset");
+
+            world.getServer().runCommand("execute at @p run tp @p ~ ~ ~ 30 50");
+            context.waitTicks(30);
+            context.takeScreenshot("outline");
 
             context.setScreen(ClickGuiScreen::new);
             context.waitTicks(20);
