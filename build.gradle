@@ -27,3 +27,5 @@ java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
+
+tasks.register('cp') { doLast { file('cp.txt').text = sourceSets.main.compileClasspath.asPath } }
