@@ -13,7 +13,7 @@ import net.minecraft.text.Text;
 abstract class BaseScreen extends Screen {
     protected float mx, my;
     protected boolean leftDown, leftClicked, rightClicked;
-    private boolean rightDown;
+    protected boolean rightDown;
     private boolean first = true;
     protected final Anim open = new Anim();
 

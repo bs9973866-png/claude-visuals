@@ -2,12 +2,13 @@ package dev.claude.visuals.module;
 
 /** A numeric value shown as a toggle, slider or colour picker. */
 public final class Setting {
-    public enum Type { TOGGLE, SLIDER, COLOR }
+    public enum Type { TOGGLE, SLIDER, COLOR, MODE }
 
     public final String id, name;
     public final Type type;
     public final float min, max, step;
     public float value;
+    public String[] options;
 
     private Setting(String id, String name, Type type, float value, float min, float max, float step) {
         this.id = id;
@@ -29,6 +30,12 @@ public final class Setting {
 
     public static Setting color(String id, String name, int def, int count) {
         return new Setting(id, name, Type.COLOR, def, 0, count - 1, 1);
+    }
+
+    public static Setting mode(String id, String name, int def, String... options) {
+        Setting s = new Setting(id, name, Type.MODE, def, 0, options.length - 1, 1);
+        s.options = options;
+        return s;
     }
 
     public boolean on() {
