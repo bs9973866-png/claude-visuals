@@ -13,6 +13,13 @@ public abstract class HudElement extends Module {
         this.fy = this.defaultY = y;
     }
 
+    protected HudElement(String id, String name, String description, boolean enabled, float x, float y,
+            Category category) {
+        super(id, name, description, category, enabled);
+        this.fx = this.defaultX = x;
+        this.fy = this.defaultY = y;
+    }
+
     public abstract float width(Gfx g, float k);
 
     public abstract float height(Gfx g, float k);

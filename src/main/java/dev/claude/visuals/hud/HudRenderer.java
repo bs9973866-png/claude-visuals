@@ -27,6 +27,7 @@ public final class HudRenderer {
             element.draw(g, element.x(g, k), element.y(g, k) + (1 - t) * 14 * k, k);
         }
         g.alpha = 1;
+        if (Modules.CROSSHAIR.enabled) Modules.CROSSHAIR.draw(g, k);
         Notifications.draw(g, k);
         g.end();
     }
