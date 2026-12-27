@@ -1,6 +1,7 @@
 package dev.claude.visuals.render;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Style;
@@ -13,6 +14,15 @@ import net.minecraft.util.Identifier;
  * anti-aliased and TTF glyphs map 1:1 to the display.
  */
 public final class Gfx {
+    private static final int MAX_RADIUS = 64;
+    private static final Identifier[] CIRCLES = new Identifier[MAX_RADIUS + 1];
+
+    static {
+        for (int r = 1; r <= MAX_RADIUS; r++) {
+            CIRCLES[r] = Identifier.of("claudevisuals", "textures/gui/circle_" + r + ".png");
+        }
+    }
+
     private final DrawContext ctx;
     private final TextRenderer font;
     public final int width, height;
@@ -53,25 +63,34 @@ public final class Gfx {
         fill(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), color, 1f);
     }
 
-    /** Rounded rectangle with anti-aliased corners. */
+    /**
+     * Rounded rectangle: three quads plus four corners taken from a pre-rendered
+     * anti-aliased circle. Keep the quad count low, the GUI renderer is slow with
+     * thousands of small elements.
+     */
     public void round(float fx, float fy, float fw, float fh, float radius, int color) {
         int x = Math.round(fx), y = Math.round(fy), w = Math.round(fw), h = Math.round(fh);
-        if (w <= 0 || h <= 0) return;
-        int r = Math.max(0, Math.min(Math.round(radius), Math.min(w, h) / 2));
-        fill(x, y + r, x + w, y + h - r, color, 1f);
-        for (int row = 0; row < r; row++) {
-            double dy = r - row - 0.5;
-            double inset = r - Math.sqrt(r * r - dy * dy);
-            int solid = (int) Math.ceil(inset);
-            float edge = (float) (solid - inset);
-            for (int yy : new int[] {y + row, y + h - 1 - row}) {
-                fill(x + solid, yy, x + w - solid, yy + 1, color, 1f);
-                if (edge > 0.02f) {
-                    fill(x + solid - 1, yy, x + solid, yy + 1, color, edge);
-                    fill(x + w - solid, yy, x + w - solid + 1, yy + 1, color, edge);
-                }
-            }
+        int c = apply(color, 1f);
+        if (w <= 0 || h <= 0 || (c >>> 24) == 0) return;
+        int r = Math.max(0, Math.min(MAX_RADIUS, Math.min(Math.round(radius), Math.min(w, h) / 2)));
+        if (r == 0) {
+            ctx.fill(x, y, x + w, y + h, c);
+            return;
         }
+        if (h > r * 2) ctx.fill(x, y + r, x + w, y + h - r, c);
+        if (w > r * 2) {
+            ctx.fill(x + r, y, x + w - r, y + r, c);
+            ctx.fill(x + r, y + h - r, x + w - r, y + h, c);
+        }
+        Identifier circle = CIRCLES[r];
+        corner(circle, x, y, 0, 0, r, c);
+        corner(circle, x + w - r, y, r, 0, r, c);
+        corner(circle, x, y + h - r, 0, r, r, c);
+        corner(circle, x + w - r, y + h - r, r, r, r, c);
+    }
+
+    private void corner(Identifier circle, int x, int y, int u, int v, int r, int color) {
+        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, circle, x, y, u, v, r, r, r * 2, r * 2, color);
     }
 
     public void circle(float cx, float cy, float r, int color) {
@@ -79,9 +98,9 @@ public final class Gfx {
     }
 
     public void shadow(float x, float y, float w, float h, float radius, float size) {
-        for (int i = 4; i >= 1; i--) {
-            float grow = size * i / 4f;
-            round(x - grow, y - grow + size * 0.3f, w + grow * 2, h + grow * 2, radius + grow, 0x12000000);
+        for (int i = 2; i >= 1; i--) {
+            float grow = size * i / 3f;
+            round(x - grow, y - grow + size * 0.3f, w + grow * 2, h + grow * 2, radius + grow, 0x1C000000);
         }
     }
 

@@ -8,7 +8,7 @@ import dev.claude.visuals.render.Gfx;
 import java.util.Locale;
 
 public final class SpeedElement extends HudElement {
-    private final float[] history = new float[40];
+    private final float[] history = new float[21];
     private final Anim shown = new Anim();
 
     public SpeedElement() {
