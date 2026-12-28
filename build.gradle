@@ -39,4 +39,3 @@ fabricApi {
 }
 
 
-tasks.register('cp') { doLast { file('cp.txt').text = sourceSets.main.compileClasspath.asPath } }
