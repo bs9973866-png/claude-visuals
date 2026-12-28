@@ -29,25 +29,47 @@ final class Shapes {
         out.vertex(entry, (float) (x - camX), (float) (y - camY), (float) (z - camZ)).color(color);
     }
 
+    /** A vertex already relative to the camera: the fast path for cached meshes. */
+    void relative(float x, float y, float z, int color) {
+        count++;
+        out.vertex(entry, x, y, z).color(color);
+    }
+
     static int alpha(int color, float a) {
         return (Math.max(0, Math.min(255, Math.round(a * 255))) << 24) | (color & 0xFFFFFF);
+    }
+
+    /** Eight directions round a circle, so dots need no trigonometry per frame. */
+    private static final float[] COS = new float[9], SIN = new float[9];
+
+    static {
+        for (int i = 0; i < 9; i++) {
+            COS[i] = (float) Math.cos(i * Math.PI / 4);
+            SIN[i] = (float) Math.sin(i * Math.PI / 4);
+        }
     }
 
     /** A soft round dot facing the camera: opaque centre, transparent rim. */
     void glow(double x, double y, double z, float radius, int color) {
         int rim = color & 0xFFFFFF;
-        for (int i = 0; i < 4; i++) {
-            float a = (float) (i * Math.PI / 2), b = a + (float) (Math.PI / 4), c = a + (float) (Math.PI / 2);
-            vertex(x, y, z, color);
-            billboard(x, y, z, a, radius, rim);
-            billboard(x, y, z, b, radius, color & 0x7FFFFFFF);
-            billboard(x, y, z, c, radius, rim);
+        float cx = (float) (x - camX), cy = (float) (y - camY), cz = (float) (z - camZ);
+        for (int i = 0; i < 8; i += 2) {
+            relative(cx, cy, cz, color);
+            billboard(cx, cy, cz, i, radius, rim);
+            billboard(cx, cy, cz, i + 1, radius, color & 0x7FFFFFFF);
+            billboard(cx, cy, cz, i + 2, radius, rim);
         }
     }
 
-    private void billboard(double x, double y, double z, float angle, float radius, int color) {
-        float cos = (float) Math.cos(angle) * radius, sin = (float) Math.sin(angle) * radius;
-        vertex(x + right.x * cos + up.x * sin, y + right.y * cos + up.y * sin, z + right.z * cos + up.z * sin, color);
+    private void billboard(float x, float y, float z, int direction, float radius, int color) {
+        float cos = COS[direction] * radius, sin = SIN[direction] * radius;
+        relative(x + right.x * cos + up.x * sin, y + right.y * cos + up.y * sin, z + right.z * cos + up.z * sin, color);
+    }
+
+    /** A tiny square facing the camera: a cheap stand-in for a distant dot. */
+    void dot(double x, double y, double z, float radius, int color) {
+        float cx = (float) (x - camX), cy = (float) (y - camY), cz = (float) (z - camZ);
+        for (int i = 0; i < 8; i += 2) billboard(cx, cy, cz, i, radius, color);
     }
 
     /** A thin line facing the camera, with its own colour at each end. */

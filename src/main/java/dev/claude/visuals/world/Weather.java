@@ -20,6 +20,18 @@ final class Weather {
         double x, y, z;
         float phase, size;
         boolean live;
+        /** Ground height of the column the drop was last in. */
+        int column = Integer.MIN_VALUE, row, floor;
+
+        int floor(ClientWorld world) {
+            int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+            if (bx != column || bz != row) {
+                column = bx;
+                row = bz;
+                floor = world.getTopY(Heightmap.Type.MOTION_BLOCKING, bx, bz);
+            }
+            return floor;
+        }
     }
 
     private Weather() {}
@@ -30,11 +42,8 @@ final class Weather {
         d.y = anywhere ? cy - 4 + RANDOM.nextFloat() * 18 : cy + 6 + RANDOM.nextFloat() * 8;
         d.phase = RANDOM.nextFloat() * 6.28f;
         d.size = 0.6f + RANDOM.nextFloat() * 0.8f;
-        d.live = d.y > ground(world, d.x, d.z);
-    }
-
-    private static int ground(ClientWorld world, double x, double z) {
-        return world.getTopY(Heightmap.Type.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
+        d.column = Integer.MIN_VALUE;
+        d.live = d.y > d.floor(world);
     }
 
     static void clear() {
@@ -70,7 +79,7 @@ final class Weather {
                 spawn(d, world, s.camX, s.camY, s.camZ, Math.abs(dx) > RANGE || Math.abs(dz) > RANGE);
                 continue;
             }
-            int floor = ground(world, d.x, d.z);
+            int floor = d.floor(world);
             if (d.y <= floor) {
                 if (rain && d.live && SPLASHES.size() < 120 && RANDOM.nextInt(3) == 0) {
                     SPLASHES.add(new double[] {d.x, floor + 0.02, d.z, 0});
@@ -90,10 +99,12 @@ final class Weather {
                 double lean = wind * len / Math.max(1, fall);
                 s.streak(d.x, d.y, d.z, d.x - lean, d.y + len, d.z - lean * 0.4, 0.018f * size,
                         Shapes.alpha(color, 0.65f * fade), Shapes.alpha(color, 0));
-            } else if (near < 81 && d.size > 0.95f) {
+            } else if (near < 49 && d.size > 1.0f) {
                 flake(s, d, 0.12f * d.size * size, time * 0.6f + d.phase, Shapes.alpha(color, 0.95f * fade));
-            } else {
+            } else if (near < 100) {
                 s.glow(d.x, d.y, d.z, 0.065f * d.size * size, Shapes.alpha(color, 0.95f * fade));
+            } else {
+                s.dot(d.x, d.y, d.z, 0.045f * d.size * size, Shapes.alpha(color, 0.85f * fade));
             }
         }
 
