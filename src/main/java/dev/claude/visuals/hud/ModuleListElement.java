@@ -1,5 +1,6 @@
 package dev.claude.visuals.hud;
 
+import dev.claude.visuals.module.Category;
 import dev.claude.visuals.module.HudElement;
 import dev.claude.visuals.module.Module;
 import dev.claude.visuals.module.Modules;
@@ -17,7 +18,9 @@ public final class ModuleListElement extends HudElement {
     private List<Module> entries(Gfx g, float k) {
         List<Module> list = new ArrayList<>();
         for (Module m : Modules.ALL) {
-            if (m != this && (m.enabled || m.visibility.value > 0.01f)) list.add(m);
+            // HUD panels are visible anyway, so only list the rest.
+            if (m.category != Category.HUD && m != Modules.NOTIFICATIONS
+                    && (m.enabled || m.visibility.value > 0.01f)) list.add(m);
         }
         list.sort(Comparator.comparingInt((Module m) -> -g.textWidth(m.name, 16 * k, true)));
         return list;
