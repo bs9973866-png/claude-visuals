@@ -12,9 +12,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class SmokeTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
-        context.runOnClient(client -> client.options.getViewDistance().setValue(8));
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            context.waitTicks(600);
+            context.waitTicks(100);
+            context.runOnClient(client -> client.options.getViewDistance().setValue(8));
+            context.waitTicks(400);
             world.getServer().runCommand("execute at @p run tp @p ~ ~ ~ 0 15");
             context.runOnClient(client -> {
                 for (Module m : Modules.ALL) {
