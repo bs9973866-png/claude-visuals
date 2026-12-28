@@ -1,5 +1,8 @@
 package dev.claude.visuals.render;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.font.TextRenderer;
@@ -111,10 +114,24 @@ public final class Gfx {
         }
     }
 
-    private Text styled(String s, int size, boolean bold) {
+    private static final Map<String, Style> STYLES = new HashMap<>();
+    /** Recently drawn strings, so text is not rebuilt and re-measured every frame. */
+    private static final Map<String, Text> TEXTS = new LinkedHashMap<>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Text> eldest) {
+            return size() > 600;
+        }
+    };
+
+    private static Style style(int size, boolean bold) {
         int px = Math.max(10, Math.min(48, (size + 1) / 2 * 2));
-        Identifier id = Identifier.of("claudevisuals", (bold ? "bold_" : "medium_") + px);
-        return Text.literal(s).setStyle(Style.EMPTY.withFont(new StyleSpriteSource.Font(id)));
+        return STYLES.computeIfAbsent((bold ? "bold_" : "medium_") + px,
+                name -> Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("claudevisuals", name))));
+    }
+
+    private Text styled(String s, int size, boolean bold) {
+        return TEXTS.computeIfAbsent((bold ? 'b' : 'm') + Integer.toString(size) + ':' + s,
+                key -> Text.literal(s).setStyle(style(size, bold)));
     }
 
     public int textWidth(String s, float size, boolean bold) {
@@ -122,10 +139,8 @@ public final class Gfx {
     }
 
     private Text styled(Text text, int size, boolean bold) {
-        int px = Math.max(10, Math.min(48, (size + 1) / 2 * 2));
-        Identifier id = Identifier.of("claudevisuals", (bold ? "bold_" : "medium_") + px);
         // Children inherit the font, so server colours survive.
-        return Text.empty().setStyle(Style.EMPTY.withFont(new StyleSpriteSource.Font(id))).append(text);
+        return Text.empty().setStyle(style(size, bold)).append(text);
     }
 
     public int textWidth(Text s, float size, boolean bold) {
