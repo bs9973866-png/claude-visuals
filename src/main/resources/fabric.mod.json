@@ -5,6 +5,7 @@
   "name": "Claude Visuals",
   "description": "Smooth ClickGUI and animated HUD.",
   "environment": "client",
+  "icon": "assets/claudevisuals/icon.png",
   "entrypoints": { "client": ["dev.claude.visuals.ClaudeVisuals"] },
   "mixins": ["claudevisuals.mixins.json"],
   "depends": {

@@ -1,3 +1,5 @@
+<img src="assets/logo.png" width="128" alt="Claude Visuals">
+
 # Claude Visuals
 
 Визуальный клиентский мод для Minecraft **1.21.11 (Fabric)**.
@@ -11,6 +13,9 @@
 - Custom Sky (5 тем, северное сияние, звёзды), Block Outline
 - Сугробы по чанкам на всю дальность прорисовки
 - Armor / Potions / Compass / Session HUD, Trails, Fireflies, Sakura, Hit Marker, Low HP
+- Своё главное меню, Custom Hotbar, Scoreboard
+- FPS Boost, No Render, Kill Effect, Hit Color, Time Changer, Fullbright, Damage Numbers, Item Physics
+- Бинды (средняя кнопка мыши по модулю) и пресеты настроек
 - Редактор HUD: перетаскивание, привязка к краям и центру, сброс
 - Оформление: акцент, прозрачность, скругление, размер, скорость анимаций
 

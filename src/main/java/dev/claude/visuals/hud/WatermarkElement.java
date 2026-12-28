@@ -24,8 +24,8 @@ public final class WatermarkElement extends HudElement {
         float h = height(g, k), cy = y + h / 2;
         panel(g, x, y, width(g, k), h, k);
         float pulse = (float) (Math.sin(System.currentTimeMillis() / 600.0) * 0.5 + 0.5);
-        g.circle(x + 20 * k, cy, (8 + pulse * 1.5f) * k, (Theme.accent() & 0xFFFFFF) | 0x44000000);
-        g.circle(x + 20 * k, cy, 5 * k, Theme.accent());
+        g.circle(x + 20 * k, cy, (12 + pulse * 1.5f) * k, (Theme.accent() & 0xFFFFFF) | 0x22000000);
+        g.logo(x + 20 * k, cy, 24 * k);
         float tx = x + 38 * k;
         g.text("Claude", tx, cy, 18 * k, true, Theme.TEXT);
         g.text("visuals", tx + g.textWidth("Claude", 18 * k, true) + 6 * k, cy, 18 * k, false, Theme.accent());

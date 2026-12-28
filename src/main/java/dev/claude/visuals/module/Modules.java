@@ -7,6 +7,8 @@ import dev.claude.visuals.hud.CompassElement;
 import dev.claude.visuals.hud.ArmorElement;
 import dev.claude.visuals.hud.CoordsElement;
 import dev.claude.visuals.hud.InfoElement;
+import dev.claude.visuals.hud.ScoreboardElement;
+import dev.claude.visuals.hud.HotbarElement;
 import dev.claude.visuals.hud.KeystrokesElement;
 import dev.claude.visuals.hud.ModuleListElement;
 import dev.claude.visuals.hud.SpeedElement;
@@ -53,6 +55,20 @@ public final class Modules {
             new Module("hitmarker", "Hit Marker", "Метка попадания", Category.VISUALS, false);
     public static final Module LOW_HP =
             new Module("lowhp", "Low HP", "Тревога при малом здоровье", Category.VISUALS, false);
+    public static final HotbarElement HOTBAR = new HotbarElement();
+    public static final ScoreboardElement SCOREBOARD = new ScoreboardElement();
+    public static final FpsBoostModule FPS_BOOST = new FpsBoostModule();
+    public static final NoRenderModule NO_RENDER = new NoRenderModule();
+    public static final KillEffectModule KILL_EFFECT = new KillEffectModule();
+    public static final HitColorModule HIT_COLOR = new HitColorModule();
+    public static final TimeChangerModule TIME = new TimeChangerModule();
+    public static final FullbrightModule FULLBRIGHT = new FullbrightModule();
+    public static final Module DAMAGE_NUMBERS =
+            new Module("damagenumbers", "Damage Numbers", "Цифры урона", Category.WORLD, false);
+    public static final Module ITEM_PHYSICS =
+            new Module("itemphysics", "Item Physics", "Предметы лежат на земле", Category.WORLD, false);
+    public static final Module MAIN_MENU =
+            new Module("mainmenu", "Main Menu", "Своё главное меню", Category.MISC, true);
     public static final Module NOTIFICATIONS =
             new Module("notifications", "Notifications", "Всплывашки о модулях", Category.MISC, true);
 
@@ -60,5 +76,7 @@ public final class Modules {
             List.of(WATERMARK, INFO, COORDS, KEYSTROKES, SPEED, CLOCK, LIST, TARGET, CROSSHAIR, SWING,
                     VIEWMODEL, ZOOM, ATMOSPHERE, TARGET_ESP, CHINA_HAT, JUMP_CIRCLES, HIT_SPARKS, SKY,
                     BLOCK_OUTLINE, ARMOR, POTIONS,
-                    COMPASS, SESSION, TRAILS, FIREFLIES, PETALS, HIT_MARKER, LOW_HP, NOTIFICATIONS);
+                    COMPASS, SESSION, TRAILS, FIREFLIES, PETALS, HIT_MARKER, LOW_HP, HOTBAR, SCOREBOARD,
+                    FPS_BOOST, NO_RENDER, KILL_EFFECT, HIT_COLOR, TIME, FULLBRIGHT, DAMAGE_NUMBERS, ITEM_PHYSICS,
+                    MAIN_MENU, NOTIFICATIONS);
 }

@@ -1,6 +1,7 @@
 package dev.claude.visuals.hud;
 
 import dev.claude.visuals.module.HudElement;
+import dev.claude.visuals.module.Modules;
 import dev.claude.visuals.module.Theme;
 import dev.claude.visuals.render.Gfx;
 import dev.claude.visuals.screen.HudEditorScreen;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 
 public final class PotionElement extends HudElement {
     public PotionElement() {
@@ -21,6 +23,8 @@ public final class PotionElement extends HudElement {
         List<String[]> list = new ArrayList<>();
         if (mc.player != null) {
             for (StatusEffectInstance e : mc.player.getStatusEffects()) {
+                if (e.getEffectType().equals(StatusEffects.NIGHT_VISION) && e.isInfinite()
+                        && Modules.FULLBRIGHT.enabled) continue;
                 String name = e.getEffectType().value().getName().getString();
                 if (e.getAmplifier() > 0) name += " " + (e.getAmplifier() + 1);
                 int seconds = e.getDuration() / 20;

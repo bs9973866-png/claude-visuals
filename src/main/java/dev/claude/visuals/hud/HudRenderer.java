@@ -25,6 +25,7 @@ public final class HudRenderer {
             g.gradient(0, g.height - edge, g.width, edge, 0x00CFE4FF, 0x38CFE4FF);
         }
         ScreenEffects.draw(g, k);
+        DamageNumbers.draw(g, k);
         for (Module m : Modules.ALL) {
             if (!(m instanceof HudElement element)) continue;
             float t = m.visibility.value;

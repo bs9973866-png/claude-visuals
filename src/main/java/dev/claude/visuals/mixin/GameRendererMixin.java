@@ -1,8 +1,11 @@
 package dev.claude.visuals.mixin;
 
 import dev.claude.visuals.module.Modules;
+import dev.claude.visuals.world.WorldFx;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.util.math.MatrixStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,6 +17,14 @@ public class GameRendererMixin {
     private void claudevisuals$zoom(Camera camera, float tickProgress, boolean changingFov,
             CallbackInfoReturnable<Float> cir) {
         // changingFov is false for the hand, which must not zoom.
-        if (changingFov) cir.setReturnValue(cir.getReturnValueF() / Modules.ZOOM.factor());
+        if (!changingFov) return;
+        float fov = cir.getReturnValueF() / Modules.ZOOM.factor();
+        WorldFx.fov = fov;
+        cir.setReturnValue(fov);
+    }
+
+    @Inject(method = "tiltViewWhenHurt", at = @At("HEAD"), cancellable = true)
+    private void claudevisuals$hurtCam(MatrixStack matrices, float tickProgress, CallbackInfo ci) {
+        if (Modules.NO_RENDER.hides(Modules.NO_RENDER.hurtCam)) ci.cancel();
     }
 }

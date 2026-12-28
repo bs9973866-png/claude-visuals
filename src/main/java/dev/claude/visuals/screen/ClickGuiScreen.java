@@ -1,5 +1,7 @@
 package dev.claude.visuals.screen;
 
+import dev.claude.visuals.Config;
+import dev.claude.visuals.Input;
 import dev.claude.visuals.hud.HudRenderer;
 import dev.claude.visuals.hud.Notifications;
 import dev.claude.visuals.module.Category;
@@ -13,15 +15,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.lwjgl.glfw.GLFW;
 
 public final class ClickGuiScreen extends BaseScreen {
     private static Category category = Category.HUD;
     private static boolean themeTab;
+    private static boolean configTab;
+    private Module binding;
+    private boolean middleDown = true;
+    private boolean middleClicked;
+    private float gridScroll, gridMax;
 
     private Module selected;
     private Module shownInPanel;
     private Setting dragging;
     private float scroll, scrollMax;
+    private float panelLeft = 100000;
     private final Anim tabY = new Anim(-1);
     private final Anim panel = new Anim();
     private final Map<Object, Anim> anims = new HashMap<>();
@@ -36,7 +45,8 @@ public final class ClickGuiScreen extends BaseScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        scroll = Math.max(0, Math.min(scrollMax, scroll - (float) vertical * 40));
+        if (mx < panelLeft) gridScroll = Math.max(0, Math.min(gridMax, gridScroll - (float) vertical * 64));
+        else scroll = Math.max(0, Math.min(scrollMax, scroll - (float) vertical * 40));
         return true;
     }
 
@@ -49,30 +59,38 @@ public final class ClickGuiScreen extends BaseScreen {
         float x = (g.width - winW - (panelW + 12 * k) * slide) / 2;
         float y = (g.height - winH) / 2 + (1 - open.value) * 24 * k;
         if (!leftDown) dragging = null;
+        boolean middle = Input.mouse(2);
+        middleClicked = middle && !middleDown;
+        middleDown = middle;
+        listenForKey();
         boolean openHands = false;
 
+        panelLeft = x + winW;
         g.shadow(x, y, winW, winH, 18 * k, 18 * k);
         g.round(x, y, winW, winH, 18 * k, Theme.SIDEBAR);
         g.round(x + sideW, y + 8 * k, winW - sideW - 8 * k, winH - 16 * k, 14 * k, Theme.BG);
 
         // Sidebar
-        g.circle(x + 26 * k, y + 32 * k, 7 * k, Theme.accent());
+        g.logo(x + 25 * k, y + 34 * k, 28 * k);
         g.text("Claude", x + 42 * k, y + 32 * k, 22 * k, true, Theme.TEXT);
         g.text("visuals", x + 42 * k, y + 54 * k, 14 * k, false, Theme.accent());
 
         Category[] categories = Category.values();
-        int active = themeTab ? categories.length : category.ordinal();
+        int active = configTab ? categories.length + 1 : themeTab ? categories.length : category.ordinal();
         float target = y + (86 + active * 42) * k;
         if (tabY.value < 0 || open.value < 0.95f) tabY.snap(target);
         g.round(x + 12 * k, tabY.to(target, Theme.speed() * 1.4f), sideW - 24 * k, 36 * k, 10 * k, Theme.CARD_HOVER);
-        for (int i = 0; i <= categories.length; i++) {
+        for (int i = 0; i <= categories.length + 1; i++) {
             float ty = y + (86 + i * 42) * k;
             boolean hover = over(x + 12 * k, ty, sideW - 24 * k, 36 * k);
-            String title = i == categories.length ? "Оформление" : categories[i].title;
+            String title = i == categories.length + 1 ? "Конфиги" : i == categories.length ? "Оформление"
+                    : categories[i].title;
             g.text(title, x + 28 * k, ty + 18 * k, 16 * k, i == active, i == active || hover ? Theme.TEXT : Theme.MUTED);
             if (hover && leftClicked) {
                 themeTab = i == categories.length;
-                if (!themeTab) category = categories[i];
+                configTab = i == categories.length + 1;
+                if (i < categories.length) category = categories[i];
+                gridScroll = 0;
                 selected = null;
                 scroll = 0;
             }
@@ -86,14 +104,17 @@ public final class ClickGuiScreen extends BaseScreen {
 
         // Content
         float cx = x + sideW + 20 * k, cw = winW - sideW - 48 * k;
-        g.text(themeTab ? "Оформление" : category.title, cx, y + 36 * k, 22 * k, true, Theme.TEXT);
-        g.text(themeTab ? "Цвета, размер и анимации" : "ЛКМ: вкл/выкл, ПКМ: настройки",
+        g.text(configTab ? "Конфиги" : themeTab ? "Оформление" : category.title, cx, y + 36 * k, 22 * k, true, Theme.TEXT);
+        g.text(configTab ? "Пресеты всех настроек" : themeTab ? "Цвета, размер и анимации"
+                : binding != null ? "Нажми клавишу (Delete: убрать бинд)" : "ЛКМ: вкл/выкл · ПКМ: настройки · СКМ: бинд",
                 cx, y + 60 * k, 14 * k, false, Theme.MUTED);
 
-        if (themeTab) {
+        if (configTab) {
+            configs(g, cx, y + 88 * k, cw, k);
+        } else if (themeTab) {
             settings(g, Theme.SETTINGS, cx, y + 88 * k, cw, y + winH, k);
         } else {
-            modules(g, cx, y + 84 * k, cw, k);
+            modules(g, cx, y + 84 * k, cw, y + winH - 10 * k, k);
         }
 
         // Settings side panel
@@ -129,13 +150,23 @@ public final class ClickGuiScreen extends BaseScreen {
         if (openHands) client.setScreen(new HandEditorScreen());
     }
 
-    private void modules(Gfx g, float x, float y, float w, float k) {
-        float cardW = (w - 10 * k) / 2, cardH = 56 * k;
+    private void modules(Gfx g, float x, float y, float w, float bottom, float k) {
+        float cardW = (w - 10 * k) / 2, cardH = 56 * k, row = cardH + 8 * k;
+        int total = 0;
+        for (Module m : Modules.ALL) {
+            if (m.category == category) total++;
+        }
+        int visible = (int) ((bottom - y + 8 * k) / row);
+        gridMax = Math.max(0, ((total + 1) / 2 - visible) * 64);
+        gridScroll = Math.min(gridScroll, gridMax);
+        int skip = Math.round(gridScroll / 64);
         int i = 0;
         for (Module m : Modules.ALL) {
             if (m.category != category) continue;
-            float cx = x + (i % 2) * (cardW + 10 * k), cy = y + (i / 2) * (cardH + 8 * k);
+            int line = i / 2 - skip;
+            float cx = x + (i % 2) * (cardW + 10 * k), cy = y + line * row;
             i++;
+            if (line < 0 || line >= visible) continue;
             boolean hovered = over(cx, cy, cardW, cardH);
             float hover = anim("h" + m.id, hovered);
             float on = anim(m, m.enabled);
@@ -143,19 +174,80 @@ public final class ClickGuiScreen extends BaseScreen {
             if (m == selected) g.round(cx - 2 * k, cy - 2 * k, cardW + 4 * k, cardH + 4 * k, 14 * k, Theme.accent());
             g.round(cx, cy, cardW, cardH, 12 * k, Theme.mix(Theme.CARD, Theme.CARD_HOVER, hover));
             g.text(m.name, cx + 14 * k, cy + 19 * k, 16 * k, true, Theme.TEXT);
-            g.text(m.description, cx + 14 * k, cy + 40 * k, 12 * k, false, Theme.MUTED);
+            String note = m == binding ? "Нажми клавишу…" : m.description;
+            g.text(note, cx + 14 * k, cy + 40 * k, 12 * k, false, m == binding ? Theme.accent() : Theme.MUTED);
+            if (m.key != 0) {
+                String key = "[" + keyName(m.key) + "]";
+                g.text(key, cx + cardW - 54 * k - g.textWidth(key, 12 * k, true), cy + 19 * k, 12 * k, true,
+                        Theme.accent());
+            }
             toggle(g, cx + cardW - 46 * k, cy + 9 * k, on, k);
             if (hovered && leftClicked) {
                 m.enabled = !m.enabled;
                 Notifications.push(m);
             }
+            if (hovered && middleClicked) binding = m;
             if (hovered && rightClicked) {
                 selected = selected == m ? null : m;
                 scroll = 0;
             }
         }
-        if (i == 0) {
-            g.textCentered("Здесь появятся новые модули", x + w / 2, y + 120 * k, 16 * k, false, Theme.MUTED);
+        if (gridMax > 0) {
+            float track = visible * row - 8 * k, size = track * visible / ((total + 1) / 2);
+            g.round(x + w + 6 * k, y + (track - size) * gridScroll / gridMax, 3 * k, size, k, Theme.accent());
+        }
+    }
+
+    private void listenForKey() {
+        if (binding == null) return;
+        for (int key = GLFW.GLFW_KEY_SPACE; key <= GLFW.GLFW_KEY_LAST; key++) {
+            if (key == GLFW.GLFW_KEY_RIGHT_SHIFT || !Input.key(key)) continue;
+            binding.key = key == GLFW.GLFW_KEY_DELETE ? 0 : key;
+            binding = null;
+            return;
+        }
+    }
+
+    private static String keyName(int key) {
+        String name = GLFW.glfwGetKeyName(key, 0);
+        if (name != null) return name.toUpperCase(Locale.ROOT);
+        if (key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25) return "F" + (key - GLFW.GLFW_KEY_F1 + 1);
+        return switch (key) {
+            case GLFW.GLFW_KEY_SPACE -> "Space";
+            case GLFW.GLFW_KEY_LEFT_SHIFT -> "LShift";
+            case GLFW.GLFW_KEY_LEFT_CONTROL -> "LCtrl";
+            case GLFW.GLFW_KEY_LEFT_ALT -> "LAlt";
+            default -> "#" + key;
+        };
+    }
+
+    private boolean button(Gfx g, String label, float x, float y, float w, float h, int color, float k) {
+        boolean hover = over(x, y, w, h);
+        g.round(x, y, w, h, 9 * k, hover ? Theme.mix(color, Theme.TEXT, 0.15f) : color);
+        g.textCentered(label, x + w / 2, y + h / 2, 14 * k, true, Theme.TEXT);
+        return hover && leftClicked;
+    }
+
+    private void configs(Gfx g, float x, float y, float w, float k) {
+        float half = (w - 10 * k) / 2;
+        g.text("Готовые", x, y + 8 * k, 14 * k, false, Theme.MUTED);
+        if (button(g, "Максимум FPS", x, y + 22 * k, half, 40 * k, Theme.CARD, k)) Presets.performance();
+        if (button(g, "Красота", x + half + 10 * k, y + 22 * k, half, 40 * k, Theme.CARD, k)) Presets.beauty();
+        y += 82 * k;
+        g.text("Свои", x, y + 8 * k, 14 * k, false, Theme.MUTED);
+        for (int slot = 1; slot <= 3; slot++) {
+            float rowY = y + 22 * k + (slot - 1) * 52 * k;
+            g.round(x, rowY, w, 44 * k, 10 * k, Theme.CARD);
+            boolean exists = Config.hasPreset(slot);
+            g.text("Пресет " + slot + (exists ? "" : " (пусто)"), x + 14 * k, rowY + 22 * k, 16 * k, true,
+                    exists ? Theme.TEXT : Theme.MUTED);
+            if (button(g, "Сохранить", x + w - 214 * k, rowY + 6 * k, 100 * k, 32 * k, Theme.CARD_HOVER, k)) {
+                Config.savePreset(slot);
+            }
+            if (button(g, "Загрузить", x + w - 108 * k, rowY + 6 * k, 100 * k, 32 * k,
+                    exists ? Theme.accent() : Theme.CARD_HOVER, k)) {
+                Config.loadPreset(slot);
+            }
         }
     }
 
@@ -173,8 +265,9 @@ public final class ClickGuiScreen extends BaseScreen {
                 case SLIDER -> 52 * k;
                 case MODE -> 58 * k;
                 case COLOR -> 60 * k;
+                case HIDDEN -> 0;
             };
-            if (y >= top && y + rowH <= bottom + 8 * k) row(g, s, x, y, w, k);
+            if (rowH > 0 && y >= top && y + rowH <= bottom + 8 * k) row(g, s, x, y, w, k);
             y += rowH;
         }
         return y;
@@ -182,6 +275,7 @@ public final class ClickGuiScreen extends BaseScreen {
 
     private void row(Gfx g, Setting s, float x, float y, float w, float k) {
         switch (s.type) {
+            case HIDDEN -> {}
             case TOGGLE -> {
                 g.text(s.name, x, y + 16 * k, 14 * k, false, Theme.TEXT);
                 toggle(g, x + w - 34 * k, y + 6 * k, anim(s, s.on()), k);

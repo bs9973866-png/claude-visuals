@@ -48,6 +48,7 @@ final class Drifts {
     static void render(Shapes s, ClientWorld world, float day) {
         MinecraftClient mc = MinecraftClient.getInstance();
         int range = Math.min((int) Modules.ATMOSPHERE.range.value, mc.options.getViewDistance().getValue());
+        if (Modules.FPS_BOOST.light()) range = Math.min(range, 5);
         float depth = Modules.ATMOSPHERE.depth.value / 100f;
         int px = (int) Math.floor(s.camX) >> 4, pz = (int) Math.floor(s.camZ) >> 4;
         long now = System.currentTimeMillis();

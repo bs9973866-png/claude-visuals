@@ -14,6 +14,12 @@ import org.joml.Vector3f;
 public final class WorldFx {
     private static long lastFrame;
     private static ClientWorld lastWorld;
+    /** Current world field of view in degrees, for projecting onto the screen. */
+    public static float fov = 70;
+
+    public static java.util.List<double[]> damage() {
+        return Effects.DAMAGE;
+    }
 
     private WorldFx() {}
 
