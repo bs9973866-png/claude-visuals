@@ -13,7 +13,7 @@ public final class ArmorElement extends HudElement {
     private static final String[] NAMES = {"Шлем", "Нагрудник", "Поножи", "Ботинки", "В руке"};
 
     public ArmorElement() {
-        super("armor", "Armor HUD", "Прочность брони", false, 0.99f, 0.7f);
+        super("armor", "Armor HUD", "Прочность брони", false, 0.17f, 0.52f);
     }
 
     @Override

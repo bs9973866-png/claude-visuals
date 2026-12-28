@@ -12,7 +12,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 
 public final class PotionElement extends HudElement {
     public PotionElement() {
-        super("potions", "Potions HUD", "Эффекты и таймеры", false, 0.99f, 0.45f);
+        super("potions", "Potions HUD", "Эффекты и таймеры", false, 0.008f, 0.19f);
     }
 
     /** {name, time left} */
