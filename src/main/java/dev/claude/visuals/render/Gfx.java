@@ -8,6 +8,7 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
@@ -108,17 +109,15 @@ public final class Gfx {
     }
 
     public void shadow(float x, float y, float w, float h, float radius, float size) {
-        for (int i = 2; i >= 1; i--) {
-            float grow = size * i / 3f;
-            round(x - grow, y - grow + size * 0.3f, w + grow * 2, h + grow * 2, radius + grow, 0x1C000000);
-        }
+        float grow = size / 2f;
+        round(x - grow, y - grow + size * 0.3f, w + grow * 2, h + grow * 2, radius + grow, 0x30000000);
     }
 
     private static final Map<String, Style> STYLES = new HashMap<>();
     /** Recently drawn strings, so text is not rebuilt and re-measured every frame. */
-    private static final Map<String, Text> TEXTS = new LinkedHashMap<>(256, 0.75f, true) {
+    private static final Map<String, Line> LINES = new LinkedHashMap<>(256, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Text> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<String, Line> eldest) {
             return size() > 600;
         }
     };
@@ -129,13 +128,21 @@ public final class Gfx {
                 name -> Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("claudevisuals", name))));
     }
 
-    private Text styled(String s, int size, boolean bold) {
-        return TEXTS.computeIfAbsent((bold ? 'b' : 'm') + Integer.toString(size) + ':' + s,
-                key -> Text.literal(s).setStyle(style(size, bold)));
+    private record Line(OrderedText text, int width) {}
+
+    private Line line(String s, int size, boolean bold) {
+        String key = (bold ? 'b' : 'm') + Integer.toString(size) + ':' + s;
+        Line line = LINES.get(key);
+        if (line == null) {
+            Text text = Text.literal(s).setStyle(style(size, bold));
+            line = new Line(text.asOrderedText(), font.getWidth(text));
+            LINES.put(key, line);
+        }
+        return line;
     }
 
     public int textWidth(String s, float size, boolean bold) {
-        return font.getWidth(styled(s, Math.round(size), bold));
+        return line(s, Math.round(size), bold).width();
     }
 
     private Text styled(Text text, int size, boolean bold) {
@@ -179,7 +186,7 @@ public final class Gfx {
         int px = Math.round(size);
         // Minecraft puts the baseline 7 units below the draw position.
         int y = Math.round(cy + px * 0.36f - 7);
-        ctx.drawText(font, styled(s, px, bold), Math.round(x), y, c, false);
+        ctx.drawText(font, line(s, px, bold).text(), Math.round(x), y, c, false);
     }
 
     public void textCentered(String s, float cx, float cy, float size, boolean bold, int color) {
