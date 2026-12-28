@@ -1,6 +1,10 @@
 package dev.claude.visuals.module;
 
 import dev.claude.visuals.hud.ClockElement;
+import dev.claude.visuals.hud.SessionElement;
+import dev.claude.visuals.hud.PotionElement;
+import dev.claude.visuals.hud.CompassElement;
+import dev.claude.visuals.hud.ArmorElement;
 import dev.claude.visuals.hud.CoordsElement;
 import dev.claude.visuals.hud.InfoElement;
 import dev.claude.visuals.hud.KeystrokesElement;
@@ -36,11 +40,25 @@ public final class Modules {
             new Module("hitsparks", "Hit Sparks", "Искры при ударе", Category.WORLD, false);
     public static final SkyModule SKY = new SkyModule();
     public static final BlockOutlineModule BLOCK_OUTLINE = new BlockOutlineModule();
+    public static final ArmorElement ARMOR = new ArmorElement();
+    public static final PotionElement POTIONS = new PotionElement();
+    public static final CompassElement COMPASS = new CompassElement();
+    public static final SessionElement SESSION = new SessionElement();
+    public static final Module TRAILS = new Module("trails", "Trails", "Светящийся след", Category.WORLD, false);
+    public static final ParticleModule FIREFLIES =
+            new ParticleModule("fireflies", "Fireflies", "Светлячки", 60, 10, 200, 10);
+    public static final ParticleModule PETALS =
+            new ParticleModule("petals", "Sakura", "Падающие лепестки", 150, 30, 500, 10);
+    public static final Module HIT_MARKER =
+            new Module("hitmarker", "Hit Marker", "Метка попадания", Category.VISUALS, false);
+    public static final Module LOW_HP =
+            new Module("lowhp", "Low HP", "Тревога при малом здоровье", Category.VISUALS, false);
     public static final Module NOTIFICATIONS =
             new Module("notifications", "Notifications", "Всплывашки о модулях", Category.MISC, true);
 
     public static final List<Module> ALL =
             List.of(WATERMARK, INFO, COORDS, KEYSTROKES, SPEED, CLOCK, LIST, TARGET, CROSSHAIR, SWING,
                     VIEWMODEL, ZOOM, ATMOSPHERE, TARGET_ESP, CHINA_HAT, JUMP_CIRCLES, HIT_SPARKS, SKY,
-                    BLOCK_OUTLINE, NOTIFICATIONS);
+                    BLOCK_OUTLINE, ARMOR, POTIONS,
+                    COMPASS, SESSION, TRAILS, FIREFLIES, PETALS, HIT_MARKER, LOW_HP, NOTIFICATIONS);
 }

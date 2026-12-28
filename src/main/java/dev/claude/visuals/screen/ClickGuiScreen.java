@@ -43,8 +43,8 @@ public final class ClickGuiScreen extends BaseScreen {
     @Override
     protected void draw(Gfx g, float k) {
         HudRenderer.animate();
-        k = Math.min(k, Math.min(g.width / 920f, g.height / 500f));
-        float winW = 640 * k, winH = 440 * k, sideW = 176 * k, panelW = 244 * k;
+        k = Math.min(k, Math.min(g.width / 920f, g.height / 530f));
+        float winW = 640 * k, winH = 490 * k, sideW = 176 * k, panelW = 244 * k;
         float slide = panel.to(selected != null ? 1 : 0, Theme.speed());
         float x = (g.width - winW - (panelW + 12 * k) * slide) / 2;
         float y = (g.height - winH) / 2 + (1 - open.value) * 24 * k;
@@ -130,7 +130,7 @@ public final class ClickGuiScreen extends BaseScreen {
     }
 
     private void modules(Gfx g, float x, float y, float w, float k) {
-        float cardW = (w - 10 * k) / 2, cardH = 60 * k;
+        float cardW = (w - 10 * k) / 2, cardH = 56 * k;
         int i = 0;
         for (Module m : Modules.ALL) {
             if (m.category != category) continue;
@@ -142,9 +142,9 @@ public final class ClickGuiScreen extends BaseScreen {
             cy -= hover * 2 * k;
             if (m == selected) g.round(cx - 2 * k, cy - 2 * k, cardW + 4 * k, cardH + 4 * k, 14 * k, Theme.accent());
             g.round(cx, cy, cardW, cardH, 12 * k, Theme.mix(Theme.CARD, Theme.CARD_HOVER, hover));
-            g.text(m.name, cx + 14 * k, cy + 21 * k, 16 * k, true, Theme.TEXT);
-            g.text(m.description, cx + 14 * k, cy + 43 * k, 12 * k, false, Theme.MUTED);
-            toggle(g, cx + cardW - 46 * k, cy + 11 * k, on, k);
+            g.text(m.name, cx + 14 * k, cy + 19 * k, 16 * k, true, Theme.TEXT);
+            g.text(m.description, cx + 14 * k, cy + 40 * k, 12 * k, false, Theme.MUTED);
+            toggle(g, cx + cardW - 46 * k, cy + 9 * k, on, k);
             if (hovered && leftClicked) {
                 m.enabled = !m.enabled;
                 Notifications.push(m);
@@ -166,7 +166,7 @@ public final class ClickGuiScreen extends BaseScreen {
 
     /** Draws the rows that fit above {@code bottom}; returns where the list ends. */
     private float settings(Gfx g, List<Setting> list, float x, float y, float w, float bottom, float k) {
-        float top = (g.height - 440 * k) / 2 + 80 * k;
+        float top = (g.height - 490 * k) / 2 + 80 * k;
         for (Setting s : list) {
             float rowH = switch (s.type) {
                 case TOGGLE -> 40 * k;

@@ -19,6 +19,7 @@ final class Effects {
     private static LivingEntity target;
     private static long targetSeen;
     private static int lastHurt;
+    static long lastHit;
     private static boolean wasOnGround = true;
 
     private Effects() {}
@@ -42,7 +43,10 @@ final class Effects {
             target = null;
         }
         if (target != null) {
-            if (target.hurtTime > lastHurt && Modules.HIT_SPARKS.enabled) burst(target);
+            if (target.hurtTime > lastHurt) {
+                lastHit = System.currentTimeMillis();
+                if (Modules.HIT_SPARKS.enabled) burst(target);
+            }
             lastHurt = target.hurtTime;
         }
 
