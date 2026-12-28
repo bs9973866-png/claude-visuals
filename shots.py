@@ -7,7 +7,7 @@ match = [f for f in files if f.endswith(name + '.png')]
 if match:
     img = Image.open(match[0]).convert('RGB')
     img.thumbnail((854, 480))
-    for q in (80, 65, 50, 40, 30, 20):
+    for q in (80, 65, 50, 40, 30, 20, 14, 9):
         img.save('s.jpg', quality=q)
         data = base64.b64encode(open('s.jpg', 'rb').read()).decode()
         if len(data) <= 35000: break

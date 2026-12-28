@@ -1,15 +1,60 @@
-name: probe
+name: smoke
 on:
   push:
     branches: [dev]
+
+permissions:
+  contents: write
+
 jobs:
-  probe:
+  smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with:
+          distribution: temurin
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 9.2.1 }
-      - run: gradle cp compileJava
-      - run: python3 probe.py
+        with:
+          gradle-version: 9.2.1
+      - name: Build
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest 2>&1 | tee build.log
+      - name: Show errors
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          lines = open('build.log').read().splitlines()
+          keep = [l for i, l in enumerate(lines) if any('error' in x for x in lines[max(0, i - 3):i + 1]) or 'went wrong' in l or l.startswith('>')]
+          text = '\n'.join(keep or lines[-40:])[:30000]
+          for i in range(0, len(text), 3600):
+              print('::error title=log%02d::' % (i // 3600) + text[i:i + 3600].replace('%', '%25').replace('\n', '%0A'))
+          PY
+      - run: pip install pillow
+        if: always()
+      - run: python3 shots.py menu
+        if: always()
+      - run: python3 shots.py play
+        if: always()
+      - run: python3 shots.py hit
+        if: always()
+      - run: python3 shots.py kill
+        if: always()
+      - run: python3 shots.py gui
+        if: always()
+      - run: python3 shots.py configs
+        if: always()
+      - name: Game log problems
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob
+          bad = []
+          for f in glob.glob('**/logs/latest.log', recursive=True):
+              bad += [l for l in open(f, errors='replace').read().splitlines() if 'claudevisuals' in l.lower() or '/ERROR' in l or 'Exception' in l]
+          text = '\n'.join(bad)[:25000]
+          for i in range(0, len(text), 3600):
+              print('::notice title=game%02d::' % (i // 3600) + text[i:i + 3600].replace('%', '%25').replace('\n', '%0A'))
+          PY
