@@ -12,7 +12,7 @@ import java.util.List;
 
 public final class ModuleListElement extends HudElement {
     public ModuleListElement() {
-        super("modulelist", "Module List", "Список включённых модулей", true, 0.992f, 0.012f);
+        super("modulelist", "Module List", "Что сейчас включено", true, 0.992f, 0.012f);
     }
 
     private List<Module> entries(Gfx g, float k) {
