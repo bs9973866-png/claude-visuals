@@ -22,23 +22,23 @@ public class SmokeTest implements FabricClientGameTest {
             world.getServer().runCommand("execute at @p run summon minecraft:zombie ^ ^ ^2.2 {NoAI:1b,Silent:1b}");
             context.runOnClient(client -> {
                 for (Module m : Modules.ALL) m.enabled = true;
+                Modules.SKY.enabled = false;
+                client.options.getViewDistance().setValue(10);
             });
+            world.getServer().runCommand("item replace entity @a armor.head with minecraft:iron_helmet[damage=60]");
+            world.getServer().runCommand("item replace entity @a armor.chest with minecraft:diamond_chestplate");
+            world.getServer().runCommand("effect give @a minecraft:speed 120 1");
+            context.waitTicks(200);
+            context.takeScreenshot("mods");
+
             context.runOnClient(client -> {
-                Modules.ATMOSPHERE.enabled = false;
-                Modules.TARGET_ESP.enabled = false;
+                for (Module m : Modules.ALL) m.enabled = false;
+                Modules.ATMOSPHERE.enabled = true;
             });
-            world.getServer().runCommand("kill @e[type=zombie]");
-            world.getServer().runCommand("execute at @p run tp @p ~ ~ ~ 0 -25");
-            context.waitTicks(100);
-            context.takeScreenshot("sky");
-
-            context.runOnClient(client -> Modules.SKY.preset.value = 1);
-            context.waitTicks(20);
-            context.takeScreenshot("sunset");
-
-            world.getServer().runCommand("execute at @p run tp @p ~ ~ ~ 30 50");
-            context.waitTicks(30);
-            context.takeScreenshot("outline");
+            world.getServer().runCommand("gamemode spectator @a");
+            world.getServer().runCommand("execute at @p run tp @p ~ ~40 ~ 0 22");
+            context.waitTicks(400);
+            context.takeScreenshot("far");
 
             context.setScreen(ClickGuiScreen::new);
             context.waitTicks(20);
