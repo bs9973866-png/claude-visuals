@@ -77,11 +77,11 @@ public final class ClickGuiScreen extends BaseScreen {
 
         Category[] categories = Category.values();
         int active = configTab ? categories.length + 1 : themeTab ? categories.length : category.ordinal();
-        float target = y + (86 + active * 42) * k;
+        float target = y + (80 + active * 40) * k;
         if (tabY.value < 0 || open.value < 0.95f) tabY.snap(target);
-        g.round(x + 12 * k, tabY.to(target, Theme.speed() * 1.4f), sideW - 24 * k, 36 * k, 10 * k, Theme.CARD_HOVER);
+        g.round(x + 12 * k, tabY.to(target, Theme.speed() * 1.4f), sideW - 24 * k, 34 * k, 10 * k, Theme.CARD_HOVER);
         for (int i = 0; i <= categories.length + 1; i++) {
-            float ty = y + (86 + i * 42) * k;
+            float ty = y + (80 + i * 40) * k;
             boolean hover = over(x + 12 * k, ty, sideW - 24 * k, 36 * k);
             String title = i == categories.length + 1 ? "Конфиги" : i == categories.length ? "Оформление"
                     : categories[i].title;

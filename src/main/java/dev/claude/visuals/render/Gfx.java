@@ -170,6 +170,12 @@ public final class Gfx {
         ctx.getMatrices().popMatrix();
     }
 
+    /** Small text drawn above item icons. */
+    public void overlayText(String s, float x, float cy, float size, int color) {
+        ctx.createNewRootLayer();
+        text(s, x, cy, size, true, color);
+    }
+
     /** The mod logo centred on a point, from the closest pre-rendered size. */
     public void logo(float cx, float cy, float size) {
         int n = Math.max(16, Math.min(256, Math.round(size / 4) * 4));

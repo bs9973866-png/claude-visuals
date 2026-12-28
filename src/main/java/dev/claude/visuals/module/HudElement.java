@@ -1,6 +1,8 @@
 package dev.claude.visuals.module;
 
 import dev.claude.visuals.render.Gfx;
+import dev.claude.visuals.screen.HudEditorScreen;
+import net.minecraft.client.MinecraftClient;
 
 public abstract class HudElement extends Module {
     /** Position as a fraction of the free screen space, so it survives resizes. */
@@ -18,6 +20,11 @@ public abstract class HudElement extends Module {
         super(id, name, description, category, enabled);
         this.fx = this.defaultX = x;
         this.fy = this.defaultY = y;
+    }
+
+    /** True in the HUD editor, where empty elements should show a sample. */
+    protected static boolean editing() {
+        return MinecraftClient.getInstance().currentScreen instanceof HudEditorScreen;
     }
 
     public abstract float width(Gfx g, float k);

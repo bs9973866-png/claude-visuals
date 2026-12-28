@@ -85,6 +85,7 @@ public final class WorldFx {
         float tickProgress = mc.getRenderTickCounter().getTickProgress(false);
         Ambient.render(shapes, world, dt, tickProgress);
         Effects.render(shapes, dt, tickProgress);
+        MarkFx.render(shapes, mc, tickProgress);
         vertices = Shapes.count;
         nanos = System.nanoTime() - now;
     }

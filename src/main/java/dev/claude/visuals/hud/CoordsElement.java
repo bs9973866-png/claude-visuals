@@ -22,6 +22,7 @@ public final class CoordsElement extends TextPanel {
             z = mc.player.getZ();
             yaw = mc.player.getYaw();
         }
+        if (dev.claude.visuals.module.Modules.STREAMER.enabled) return new String[][] {{"XYZ", "скрыто"}};
         String[] px = {"X", String.valueOf((int) Math.floor(x))};
         String[] py = {"Y", String.valueOf((int) Math.floor(y))};
         String[] pz = {"Z", String.valueOf((int) Math.floor(z))};
