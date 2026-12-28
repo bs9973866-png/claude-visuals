@@ -9,6 +9,8 @@
 - Swing Animation (6 стилей), View Model с редактором рук мышкой, Zoom на **C**
 - Мир: Atmosphere (снег, сугробы, дождь), Target ESP, China Hat, Jump Circles, Hit Sparks
 - Custom Sky (5 тем, северное сияние, звёзды), Block Outline
+- Сугробы по чанкам на всю дальность прорисовки
+- Armor / Potions / Compass / Session HUD, Trails, Fireflies, Sakura, Hit Marker, Low HP
 - Редактор HUD: перетаскивание, привязка к краям и центру, сброс
 - Оформление: акцент, прозрачность, скругление, размер, скорость анимаций
 

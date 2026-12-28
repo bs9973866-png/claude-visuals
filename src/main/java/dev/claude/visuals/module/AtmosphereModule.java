@@ -8,6 +8,7 @@ public final class AtmosphereModule extends Module {
     public final Setting wind = add(Setting.slider("wind", "Ветер, %", 40, 0, 200, 10));
     public final Setting drifts = add(Setting.toggle("drifts", "Сугробы", true));
     public final Setting depth = add(Setting.slider("depth", "Высота сугробов, %", 100, 30, 200, 10));
+    public final Setting range = add(Setting.slider("range", "Дальность, чанки", 10, 2, 16, 1));
     public final Setting frost = add(Setting.toggle("frost", "Дымка на экране", true));
     public final Setting hideVanilla = add(Setting.toggle("hideVanilla", "Убрать ванильный дождь", true));
 

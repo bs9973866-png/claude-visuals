@@ -1,119 +1,197 @@
 package dev.claude.visuals.world;
 
 import dev.claude.visuals.module.Modules;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.LightType;
+import org.joml.Vector3f;
 
-/** Smooth snow mounds lying on top of blocks under open sky. Purely visual. */
+/**
+ * Smooth snow mounds on top of blocks under open sky. Purely visual.
+ * Meshes are cached per chunk and stay while the chunk is within range, even
+ * if the game has unloaded it. Far chunks use less detail.
+ */
 final class Drifts {
-    private static final int RADIUS = 11;
-    private static final int STEPS = 3;
+    /** Floats per vertex: x, y, z (relative to the chunk), shade, alpha, sky light, block light. */
+    private static final int STRIDE = 7;
+    private static final int BUILDS_PER_FRAME = 3;
+    private static final long REFRESH_MS = 4000;
 
-    private static final class Quad {
-        final double[] x = new double[4], y = new double[4], z = new double[4];
-        final float[] shade = new float[4];
-        final float[] alpha = new float[4];
-        float sky, block;
+    private static final class Mesh {
+        float[] data;
+        int lod;
+        float depth;
+        long builtAt;
     }
 
-    private static List<Quad> mesh = new ArrayList<>();
-    private static long builtAt;
-    private static int builtX = Integer.MIN_VALUE, builtZ;
-    private static float builtDepth;
+    private static final Map<Long, Mesh> CACHE = new HashMap<>();
 
     private Drifts() {}
 
     static void clear() {
-        mesh = new ArrayList<>();
-        builtX = Integer.MIN_VALUE;
+        CACHE.clear();
+    }
+
+    private static long key(int cx, int cz) {
+        return ((long) cx << 32) | (cz & 0xFFFFFFFFL);
+    }
+
+    private static int lodFor(int ring) {
+        return ring <= 1 ? 0 : ring <= 4 ? 1 : 2;
     }
 
     static void render(Shapes s, ClientWorld world, float day) {
-        int px = (int) Math.floor(s.camX), pz = (int) Math.floor(s.camZ);
+        MinecraftClient mc = MinecraftClient.getInstance();
+        int range = Math.min((int) Modules.ATMOSPHERE.range.value, mc.options.getViewDistance().getValue());
         float depth = Modules.ATMOSPHERE.depth.value / 100f;
+        int px = (int) Math.floor(s.camX) >> 4, pz = (int) Math.floor(s.camZ) >> 4;
         long now = System.currentTimeMillis();
-        boolean moved = Math.abs(px - builtX) > 1 || Math.abs(pz - builtZ) > 1;
-        if (moved || now - builtAt > 1000 || depth != builtDepth) {
-            mesh = build(world, px, pz, depth);
-            builtX = px;
-            builtZ = pz;
-            builtAt = now;
-            builtDepth = depth;
+
+        CACHE.keySet().removeIf(k -> Math.abs((int) (k >> 32) - px) > range + 2
+                || Math.abs(k.intValue() - pz) > range + 2);
+
+        // Nearest chunks first.
+        int budget = BUILDS_PER_FRAME;
+        for (int ring = 0; ring <= range && budget > 0; ring++) {
+            for (int dx = -ring; dx <= ring && budget > 0; dx++) {
+                for (int dz = -ring; dz <= ring && budget > 0; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+                    int cx = px + dx, cz = pz + dz, lod = lodFor(ring);
+                    Mesh mesh = CACHE.get(key(cx, cz));
+                    boolean stale = mesh == null || mesh.lod != lod || mesh.depth != depth
+                            || (ring <= 1 && now - mesh.builtAt > REFRESH_MS);
+                    if (!stale || !world.getChunkManager().isChunkLoaded(cx, cz)) continue;
+                    mesh = new Mesh();
+                    mesh.lod = lod;
+                    mesh.depth = depth;
+                    mesh.builtAt = now;
+                    mesh.data = build(world, cx, cz, lod, depth);
+                    CACHE.put(key(cx, cz), mesh);
+                    budget--;
+                }
+            }
         }
-        for (Quad q : mesh) {
-            float light = Math.max(0.22f, Math.max(q.block, q.sky * day));
-            for (int i = 0; i < 4; i++) {
-                float v = q.shade[i] * light;
+
+        Vector3f forward = mc.gameRenderer.getCamera().getRotation().transform(new Vector3f(0, 0, -1));
+        double flat = Math.hypot(forward.x, forward.z);
+        float edge = range * 16;
+        for (Map.Entry<Long, Mesh> entry : CACHE.entrySet()) {
+            int cx = (int) (entry.getKey() >> 32), cz = entry.getKey().intValue();
+            double ox = cx * 16.0, oz = cz * 16.0;
+            double rx = ox + 8 - s.camX, rz = oz + 8 - s.camZ;
+            double dist = Math.sqrt(rx * rx + rz * rz);
+            // Skip chunks behind the camera (unless looking steeply up or down).
+            if (dist > 32 && flat > 0.7 && (rx * forward.x + rz * forward.z) / flat + 14 < 0.3 * dist) continue;
+            // Fade out towards the edge of the range.
+            float fade = (float) Math.max(0, Math.min(1, (edge + 8 - dist) / 24));
+            if (fade <= 0) continue;
+            // Lift far meshes a little to avoid z-fighting with the ground.
+            double lift = Math.min(0.08, dist * 0.0006);
+            float[] d = entry.getValue().data;
+            for (int i = 0; i < d.length; i += STRIDE) {
+                float light = Math.max(0.22f, Math.max(d[i + 6], d[i + 5] * day));
+                float v = d[i + 3] * light;
                 int r = (int) (v * 244), g = (int) (v * 248), b = (int) (Math.min(1f, v * 1.04f) * 255);
-                s.vertex(q.x[i], q.y[i], q.z[i], Shapes.alpha((r << 16) | (g << 8) | b, q.alpha[i]));
+                s.vertex(ox + d[i], d[i + 1] + lift, oz + d[i + 2],
+                        Shapes.alpha((r << 16) | (g << 8) | b, d[i + 4] * fade));
             }
         }
     }
 
-    private static List<Quad> build(ClientWorld world, int px, int pz, float depth) {
-        int size = RADIUS * 2 + 3;
+    private static float[] build(ClientWorld world, int chunkX, int chunkZ, int lod, float depth) {
+        int size = 18; // the chunk plus a one-block border
         int[][] top = new int[size][size];
         boolean[][] solid = new boolean[size][size];
         BlockPos.Mutable pos = new BlockPos.Mutable();
+        int baseX = chunkX << 4, baseZ = chunkZ << 4;
         for (int i = 0; i < size; i++) {
             for (int j = 0; j < size; j++) {
-                int x = px - RADIUS - 1 + i, z = pz - RADIUS - 1 + j;
+                int x = baseX - 1 + i, z = baseZ - 1 + j;
                 top[i][j] = world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z);
                 pos.set(x, top[i][j] - 1, z);
                 solid[i][j] = world.getBlockState(pos).isSideSolidFullSquare(world, pos, Direction.UP);
             }
         }
-        List<Quad> out = new ArrayList<>();
-        for (int i = 1; i < size - 1; i++) {
-            for (int j = 1; j < size - 1; j++) {
-                if (!solid[i][j]) continue;
-                int x = px - RADIUS - 1 + i, z = pz - RADIUS - 1 + j, y = top[i][j];
-                // A corner flattens to zero where a neighbouring column has another height.
+
+        FloatList out = new FloatList();
+        // Near: 3x3 quads per block. Middle: one per block. Far: one per 2x2 blocks.
+        int cell = lod == 2 ? 2 : 1;
+        int steps = lod == 0 ? 3 : 1;
+        int[][] corners = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
+        for (int bx = 0; bx < 16; bx += cell) {
+            for (int bz = 0; bz < 16; bz += cell) {
+                int i = bx + 1, j = bz + 1, y = top[i][j];
+                boolean ok = true;
+                for (int a = 0; a < cell; a++) {
+                    for (int b = 0; b < cell; b++) ok &= solid[i + a][j + b] && top[i + a][j + b] == y;
+                }
+                if (!ok) continue;
+
+                // A corner flattens where a neighbouring column has another height.
                 float[][] edge = new float[2][2];
-                for (int cx = 0; cx < 2; cx++) {
-                    for (int cz = 0; cz < 2; cz++) {
+                for (int ex = 0; ex < 2; ex++) {
+                    for (int ez = 0; ez < 2; ez++) {
                         boolean same = true;
                         for (int a = -1; a <= 0; a++) {
                             for (int b = -1; b <= 0; b++) {
-                                same &= solid[i + cx + a][j + cz + b] && top[i + cx + a][j + cz + b] == y;
+                                int ni = i + ex * cell + a, nj = j + ez * cell + b;
+                                same &= solid[ni][nj] && top[ni][nj] == y;
                             }
                         }
-                        edge[cx][cz] = same ? 1 : 0.15f;
+                        edge[ex][ez] = same ? 1 : 0.15f;
                     }
                 }
-                pos.set(x, y, z);
+                pos.set(baseX + bx, y, baseZ + bz);
                 float sky = world.getLightLevel(LightType.SKY, pos) / 15f;
                 float block = world.getLightLevel(LightType.BLOCK, pos) / 15f;
-                for (int u = 0; u < STEPS; u++) {
-                    for (int v = 0; v < STEPS; v++) {
-                        Quad q = new Quad();
+
+                for (int u = 0; u < steps; u++) {
+                    for (int v = 0; v < steps; v++) {
+                        float[] quad = new float[4 * STRIDE];
                         float max = 0;
-                        int[][] corners = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
                         for (int c = 0; c < 4; c++) {
-                            float fx = (u + corners[c][0]) / (float) STEPS, fz = (v + corners[c][1]) / (float) STEPS;
+                            float fx = (u + corners[c][0]) / (float) steps, fz = (v + corners[c][1]) / (float) steps;
                             float e = lerp(lerp(edge[0][0], edge[1][0], fx), lerp(edge[0][1], edge[1][1], fx), fz);
-                            float h = height(x + fx, z + fz) * e * depth;
-                            float slope = height(x + fx + 0.35, z + fz + 0.2) - height(x + fx, z + fz);
-                            q.x[c] = x + fx;
-                            q.y[c] = y + 0.012 + h;
-                            q.z[c] = z + fz;
-                            q.shade[c] = Math.max(0.7f, Math.min(1f, 0.9f - slope * 1.2f + h * 0.25f));
-                            q.alpha[c] = Math.min(1f, h * 14);
+                            float lx = bx + fx * cell, lz = bz + fz * cell;
+                            double wx = baseX + lx, wz = baseZ + lz;
+                            float h = height(wx, wz) * e * depth;
+                            float slope = height(wx + 0.35, wz + 0.2) - height(wx, wz);
+                            int o = c * STRIDE;
+                            quad[o] = lx;
+                            quad[o + 1] = y + 0.012f + h;
+                            quad[o + 2] = lz;
+                            quad[o + 3] = Math.max(0.7f, Math.min(1f, 0.9f - slope * 1.2f + h * 0.25f));
+                            quad[o + 4] = Math.min(1f, h * 14);
+                            quad[o + 5] = sky;
+                            quad[o + 6] = block;
                             max = Math.max(max, h);
                         }
-                        q.sky = sky;
-                        q.block = block;
-                        if (max > 0.004f) out.add(q);
+                        if (max > 0.004f) out.add(quad);
                     }
                 }
             }
         }
-        return out;
+        return out.toArray();
+    }
+
+    private static final class FloatList {
+        private float[] data = new float[1024];
+        private int size;
+
+        void add(float[] values) {
+            if (size + values.length > data.length) data = java.util.Arrays.copyOf(data, (size + values.length) * 2);
+            System.arraycopy(values, 0, data, size, values.length);
+            size += values.length;
+        }
+
+        float[] toArray() {
+            return java.util.Arrays.copyOf(data, size);
+        }
     }
 
     private static float height(double x, double z) {

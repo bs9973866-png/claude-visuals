@@ -17,6 +17,11 @@ public final class WorldFx {
 
     private WorldFx() {}
 
+    /** When the targeted entity last took damage. */
+    public static long lastHit() {
+        return Effects.lastHit;
+    }
+
     public static void init() {
         WorldRenderEvents.AFTER_ENTITIES.register(WorldFx::render);
         // Returning false hides the vanilla outline.
@@ -29,6 +34,7 @@ public final class WorldFx {
             Effects.clear();
             Weather.clear();
             Drifts.clear();
+            Ambient.clear();
         }
         if (mc.world == null) return;
         Effects.tick(mc);
@@ -66,6 +72,8 @@ public final class WorldFx {
             if (snow && Modules.ATMOSPHERE.drifts.on()) Drifts.render(shapes, world, day);
             Weather.render(shapes, world, dt, Math.max(0.4f, day));
         }
-        Effects.render(shapes, dt, mc.getRenderTickCounter().getTickProgress(false));
+        float tickProgress = mc.getRenderTickCounter().getTickProgress(false);
+        Ambient.render(shapes, world, dt, tickProgress);
+        Effects.render(shapes, dt, tickProgress);
     }
 }
