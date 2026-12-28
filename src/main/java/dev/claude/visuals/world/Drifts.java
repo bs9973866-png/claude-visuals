@@ -53,8 +53,9 @@ final class Drifts {
         int px = (int) Math.floor(s.camX) >> 4, pz = (int) Math.floor(s.camZ) >> 4;
         long now = System.currentTimeMillis();
 
-        CACHE.keySet().removeIf(k -> Math.abs((int) (k >> 32) - px) > range + 2
-                || Math.abs(k.intValue() - pz) > range + 2);
+        int keep = range + 2;
+        CACHE.keySet().removeIf(k -> Math.abs((int) (k >> 32) - px) > keep
+                || Math.abs(k.intValue() - pz) > keep);
 
         // Nearest chunks first.
         int budget = BUILDS_PER_FRAME;
