@@ -14,6 +14,14 @@ import dev.claude.visuals.hud.ModuleListElement;
 import dev.claude.visuals.hud.SpeedElement;
 import dev.claude.visuals.hud.TargetHudElement;
 import dev.claude.visuals.hud.WatermarkElement;
+import dev.claude.visuals.hud.ComboElement;
+import dev.claude.visuals.hud.CooldownsElement;
+import dev.claude.visuals.hud.CountersElement;
+import dev.claude.visuals.hud.InventoryElement;
+import dev.claude.visuals.hud.StatsElement;
+import dev.claude.visuals.hud.TotemPopsElement;
+import dev.claude.visuals.hud.TpsElement;
+import dev.claude.visuals.hud.WarningsElement;
 import java.util.List;
 
 /** Register new modules here. */
@@ -72,11 +80,50 @@ public final class Modules {
     public static final Module NOTIFICATIONS =
             new Module("notifications", "Notifications", "Всплывашки о модулях", Category.MISC, true);
 
+    public static final Module TOGGLE_SPRINT =
+            new Module("togglesprint", "Toggle Sprint", "Всегда бежать", Category.COMBAT, false);
+    public static final Module TOGGLE_SNEAK =
+            new Module("togglesneak", "Toggle Sneak", "Shift без удержания", Category.COMBAT, false);
+    public static final CooldownsElement COOLDOWNS = new CooldownsElement();
+    public static final CountersElement COUNTERS = new CountersElement();
+    public static final WarningsElement WARNINGS = new WarningsElement();
+    public static final TotemPopsElement TOTEM_POPS = new TotemPopsElement();
+    public static final ComboElement COMBO = new ComboElement();
+    public static final HitSoundModule HIT_SOUND = new HitSoundModule();
+    public static final Module NAMETAGS =
+            new Module("nametags", "Nametags", "Здоровье и броня игроков", Category.COMBAT, false);
+    public static final Module TNT_TIMER =
+            new Module("tnttimer", "TNT Timer", "Сколько до взрыва", Category.COMBAT, false);
+    public static final StatsElement STATS = new StatsElement();
+    public static final TpsElement TPS = new TpsElement();
+    public static final InventoryElement INVENTORY = new InventoryElement();
+    public static final Module WAYPOINTS =
+            new Module("waypoints", "Waypoints", "/cv wp add имя", Category.UTIL, false);
+    public static final Module DEATH_POINT =
+            new Module("deathpoint", "Death Point", "Метка на месте смерти", Category.UTIL, false);
+    public static final ChatModule CHAT = new ChatModule();
+    public static final FriendsModule FRIENDS = new FriendsModule();
+    public static final Module COMMAND_BINDS =
+            new Module("commandbinds", "Command Binds", "/cv bind g spawn", Category.UTIL, false);
+    public static final Module SHULKER =
+            new Module("shulker", "Shulker Preview", "Что внутри шалкера", Category.UTIL, false);
+    public static final Module AUTO_GG =
+            new Module("autogg", "Auto GG", "Пишет gg после убийства", Category.UTIL, false);
+    public static final Module RECONNECT =
+            new Module("reconnect", "Reconnect", "Кнопка перезахода", Category.UTIL, false);
+    public static final Module STREAMER =
+            new Module("streamer", "Streamer Mode", "Прячет ник и координаты", Category.UTIL, false);
+    public static final Module FREELOOK =
+            new Module("freelook", "Freelook", "Left Alt, бывает запрещён", Category.UTIL, false);
+
     public static final List<Module> ALL =
             List.of(WATERMARK, INFO, COORDS, KEYSTROKES, SPEED, CLOCK, LIST, TARGET, CROSSHAIR, SWING,
                     VIEWMODEL, ZOOM, ATMOSPHERE, TARGET_ESP, CHINA_HAT, JUMP_CIRCLES, HIT_SPARKS, SKY,
                     BLOCK_OUTLINE, ARMOR, POTIONS,
                     COMPASS, SESSION, TRAILS, FIREFLIES, PETALS, HIT_MARKER, LOW_HP, HOTBAR, SCOREBOARD,
                     FPS_BOOST, NO_RENDER, KILL_EFFECT, HIT_COLOR, TIME, FULLBRIGHT, DAMAGE_NUMBERS, ITEM_PHYSICS,
-                    MAIN_MENU, NOTIFICATIONS);
+                    MAIN_MENU, NOTIFICATIONS,
+                    TOGGLE_SPRINT, TOGGLE_SNEAK, COOLDOWNS, COUNTERS, WARNINGS, TOTEM_POPS, COMBO, HIT_SOUND,
+                    NAMETAGS, TNT_TIMER, STATS, TPS, INVENTORY, WAYPOINTS, DEATH_POINT, CHAT, FRIENDS,
+                    COMMAND_BINDS, SHULKER, AUTO_GG, RECONNECT, STREAMER, FREELOOK);
 }

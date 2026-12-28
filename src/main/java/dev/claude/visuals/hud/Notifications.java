@@ -18,6 +18,7 @@ public final class Notifications {
     private static final class Toast {
         final String title;
         final boolean on;
+        String note;
         final long born = System.currentTimeMillis();
         final Anim slide = new Anim();
 
@@ -32,6 +33,15 @@ public final class Notifications {
     public static void push(Module m) {
         if (!Modules.NOTIFICATIONS.enabled) return;
         TOASTS.add(new Toast(m.name, m.enabled));
+        if (TOASTS.size() > 4) TOASTS.remove(0);
+    }
+
+    /** A toast with its own second line. */
+    public static void info(String title, String note) {
+        if (!Modules.NOTIFICATIONS.enabled) return;
+        Toast toast = new Toast(title, true);
+        toast.note = note;
+        TOASTS.add(toast);
         if (TOASTS.size() > 4) TOASTS.remove(0);
     }
 
@@ -51,7 +61,7 @@ public final class Notifications {
             g.round(x, y, w, h, Theme.ROUNDING.value * k, Theme.BG);
             g.circle(x + 22 * k, y + h / 2, 7 * k, toast.on ? Theme.accent() : Theme.MUTED);
             g.text(toast.title, x + 40 * k, y + 17 * k, 16 * k, true, Theme.TEXT);
-            g.text(toast.on ? "включён" : "выключен", x + 40 * k, y + 35 * k, 14 * k, false, Theme.MUTED);
+            g.text(toast.note != null ? toast.note : toast.on ? "включён" : "выключен", x + 40 * k, y + 35 * k, 14 * k, false, Theme.MUTED);
             float left = Math.max(0, 1 - age / (float) LIFETIME);
             g.round(x + 12 * k, y + h - 4 * k, (w - 24 * k) * left, 2 * k, k, Theme.accent());
             g.alpha = 1;

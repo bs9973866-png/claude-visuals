@@ -30,6 +30,7 @@ public final class HudRenderer {
         }
         ScreenEffects.draw(g, k);
         DamageNumbers.draw(g, k);
+        WorldLabels.draw(g, k);
         for (Module m : Modules.ALL) {
             if (!(m instanceof HudElement element)) continue;
             float t = m.visibility.value;

@@ -25,6 +25,7 @@ public class ClaudeVisuals implements ClientModInitializer {
     public void onInitializeClient() {
         Config.load();
         WorldFx.init();
+        dev.claude.visuals.pvp.Utility.init();
     }
 
     private static final Set<Integer> heldBinds = new HashSet<>();
@@ -58,6 +59,7 @@ public class ClaudeVisuals implements ClientModInitializer {
         }
         openKeyWasDown = down;
         binds(client);
+        dev.claude.visuals.pvp.Utility.tick(client);
         Modules.FPS_BOOST.tick(client);
         Modules.HIT_COLOR.tick(client);
         Modules.FULLBRIGHT.tick(client);

@@ -1,0 +1,22 @@
+{
+  "click": {
+    "sounds": [
+      "claudevisuals:click"
+    ]
+  },
+  "bell": {
+    "sounds": [
+      "claudevisuals:bell"
+    ]
+  },
+  "pop": {
+    "sounds": [
+      "claudevisuals:pop"
+    ]
+  },
+  "kill": {
+    "sounds": [
+      "claudevisuals:kill"
+    ]
+  }
+}
