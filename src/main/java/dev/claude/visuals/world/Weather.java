@@ -46,6 +46,7 @@ final class Weather {
         AtmosphereModule m = Modules.ATMOSPHERE;
         boolean rain = (int) m.weather.value == 1;
         int count = (int) m.amount.value;
+        if (Modules.FPS_BOOST.light()) count /= 3;
         while (DROPS.size() > count) DROPS.remove(DROPS.size() - 1);
         while (DROPS.size() < count) {
             Drop d = new Drop();

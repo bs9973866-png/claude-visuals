@@ -2,7 +2,7 @@ package dev.claude.visuals.module;
 
 /** A numeric value shown as a toggle, slider or colour picker. */
 public final class Setting {
-    public enum Type { TOGGLE, SLIDER, COLOR, MODE }
+    public enum Type { TOGGLE, SLIDER, COLOR, MODE, HIDDEN }
 
     public final String id, name;
     public final Type type;
@@ -36,6 +36,11 @@ public final class Setting {
         Setting s = new Setting(id, name, Type.MODE, def, 0, options.length - 1, 1);
         s.options = options;
         return s;
+    }
+
+    /** Saved with the config but never shown. */
+    public static Setting hidden(String id, float min, float max, float step) {
+        return new Setting(id, "", Type.HIDDEN, min, min, max, step);
     }
 
     public boolean on() {

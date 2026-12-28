@@ -20,6 +20,10 @@ final class Effects {
     private static long targetSeen;
     private static int lastHurt;
     static long lastHit;
+    static final List<double[]> DAMAGE = new ArrayList<>(); // x, y, z, amount, time
+    private static final List<double[]> KILLS = new ArrayList<>(); // x, y, z, age, height
+    private static float lastHealth;
+    private static boolean killed;
     private static boolean wasOnGround = true;
 
     private Effects() {}
@@ -27,6 +31,8 @@ final class Effects {
     static void clear() {
         target = null;
         CIRCLES.clear();
+        DAMAGE.clear();
+        KILLS.clear();
         SPARKS.clear();
     }
 
@@ -34,11 +40,34 @@ final class Effects {
     static void tick(MinecraftClient mc) {
         if (mc.player == null) return;
         if (mc.targetedEntity instanceof LivingEntity living && living.isAlive()) {
-            if (living != target) lastHurt = living.hurtTime;
+            if (living != target) {
+                lastHurt = living.hurtTime;
+                lastHealth = living.getHealth();
+                killed = false;
+            }
             target = living;
             targetSeen = System.currentTimeMillis();
         }
-        if (target != null && (!target.isAlive() || target.isRemoved()
+        if (target != null) {
+            float health = target.getHealth();
+            if (health < lastHealth - 0.05f && DAMAGE.size() < 40) {
+                DAMAGE.add(new double[] {target.getX() + RANDOM.nextDouble() * 0.6 - 0.3,
+                        target.getY() + target.getHeight() * 0.9, target.getZ() + RANDOM.nextDouble() * 0.6 - 0.3,
+                        lastHealth - health, System.currentTimeMillis()});
+                lastHit = System.currentTimeMillis();
+            }
+            lastHealth = health;
+            if (health <= 0 && !killed && System.currentTimeMillis() - lastHit < 2000) {
+                killed = true;
+                if (Modules.KILL_EFFECT.enabled) {
+                    KILLS.add(new double[] {target.getX(), target.getY(), target.getZ(), 0, target.getHeight()});
+                    if ((int) Modules.KILL_EFFECT.mode.value == 1) {
+                        for (int i = 0; i < 3; i++) burst(target);
+                    }
+                }
+            }
+        }
+        if (target != null && (target.isRemoved() || target.isRemoved()
                 || System.currentTimeMillis() - targetSeen > 4000)) {
             target = null;
         }
@@ -100,10 +129,57 @@ final class Effects {
             s.glow(p[0], p[1], p[2], 0.05f, color);
         }
 
-        if (Modules.TARGET_ESP.enabled && target != null) targetEsp(s, target, tickProgress, time, accent);
+        for (Iterator<double[]> it = KILLS.iterator(); it.hasNext();) {
+            double[] c = it.next();
+            c[3] += dt;
+            float t = (float) (c[3] / 1.4);
+            if (t >= 1) {
+                it.remove();
+                continue;
+            }
+            kill(s, c, t, accent, time);
+        }
+
+        if (Modules.TARGET_ESP.enabled && target != null && target.isAlive()) targetEsp(s, target, tickProgress, time, accent);
 
         if (Modules.CHINA_HAT.enabled && mc.player != null && !mc.options.getPerspective().isFirstPerson()) {
             hat(s, mc.player.getLerpedPos(tickProgress), mc.player.getHeight(), accent);
+        }
+    }
+
+    private static void kill(Shapes s, double[] c, float t, int accent, double time) {
+        float fade = 1 - t;
+        switch ((int) Modules.KILL_EFFECT.mode.value) {
+            case 0 -> {
+                // A jagged bolt that changes shape several times a second.
+                Random shape = new Random((long) (time * 14));
+                double x = c[0], z = c[2], y = c[1];
+                for (int i = 0; i < 14; i++) {
+                    double nx = c[0] + (shape.nextDouble() - 0.5) * 0.9, nz = c[2] + (shape.nextDouble() - 0.5) * 0.9;
+                    double ny = y + 0.9;
+                    s.streak(x, y, z, nx, ny, nz, 0.22f, Shapes.alpha(accent, fade * 0.5f),
+                            Shapes.alpha(accent, fade * 0.5f));
+                    s.streak(x, y, z, nx, ny, nz, 0.06f, Shapes.alpha(0xFFFFFF, fade), Shapes.alpha(0xFFFFFF, fade));
+                    x = nx;
+                    y = ny;
+                    z = nz;
+                }
+                s.ring(c[0], c[1] + 0.03, c[2], 0.3f + 2f * t, 0.5f, Shapes.alpha(accent, fade));
+            }
+            case 1 -> {
+                s.ring(c[0], c[1] + 0.03, c[2], 0.3f + 2.6f * t, 0.7f, Shapes.alpha(accent, fade));
+                s.glow(c[0], c[1] + c[4] * 0.6, c[2], 0.4f + 1.4f * t, Shapes.alpha(accent, fade * 0.8f));
+            }
+            default -> {
+                double rise = c[1] + c[4] * 0.6 + t * 2.4;
+                s.glow(c[0], rise, c[2], 0.35f, Shapes.alpha(0xFFFFFF, fade * 0.8f));
+                s.ring(c[0], rise + 0.45, c[2], 0.22f, 0.07f, Shapes.alpha(accent, fade));
+                for (int i = 0; i < 26; i++) {
+                    double a = time * 5 - i * 0.4;
+                    s.glow(c[0] + Math.cos(a) * 0.35, rise - i * 0.07, c[2] + Math.sin(a) * 0.35,
+                            0.09f * (1 - i / 26f) + 0.02f, Shapes.alpha(accent, fade * (1 - i / 26f)));
+                }
+            }
         }
     }
 

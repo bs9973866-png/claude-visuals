@@ -9,6 +9,8 @@ public class Module {
     public final Category category;
     public final List<Setting> settings = new ArrayList<>();
     public boolean enabled;
+    /** GLFW key that toggles the module, 0 = none. */
+    public int key;
     /** 0 = hidden, 1 = fully visible. */
     public final Anim visibility = new Anim();
 

@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.text.Style;
 import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
@@ -118,6 +119,42 @@ public final class Gfx {
 
     public int textWidth(String s, float size, boolean bold) {
         return font.getWidth(styled(s, Math.round(size), bold));
+    }
+
+    private Text styled(Text text, int size, boolean bold) {
+        int px = Math.max(10, Math.min(48, (size + 1) / 2 * 2));
+        Identifier id = Identifier.of("claudevisuals", (bold ? "bold_" : "medium_") + px);
+        // Children inherit the font, so server colours survive.
+        return Text.empty().setStyle(Style.EMPTY.withFont(new StyleSpriteSource.Font(id))).append(text);
+    }
+
+    public int textWidth(Text s, float size, boolean bold) {
+        return font.getWidth(styled(s, Math.round(size), bold));
+    }
+
+    public void text(Text s, float x, float cy, float size, boolean bold, int color) {
+        int c = apply(color, 1f);
+        if ((c >>> 24) < 8) return;
+        int px = Math.round(size);
+        ctx.drawText(font, styled(s, px, bold), Math.round(x), Math.round(cy + px * 0.36f - 7), c, false);
+    }
+
+    /** An item icon scaled to {@code size} pixels. */
+    public void item(ItemStack stack, float x, float y, float size) {
+        ctx.getMatrices().pushMatrix();
+        ctx.getMatrices().translate(Math.round(x), Math.round(y));
+        ctx.getMatrices().scale(size / 16f, size / 16f);
+        ctx.drawItem(stack, 0, 0);
+        ctx.getMatrices().popMatrix();
+    }
+
+    /** The mod logo centred on a point, from the closest pre-rendered size. */
+    public void logo(float cx, float cy, float size) {
+        int n = Math.max(16, Math.min(256, Math.round(size / 4) * 4));
+        int color = apply(0xFFFFFFFF, 1f);
+        if ((color >>> 24) == 0) return;
+        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, Identifier.of("claudevisuals", "textures/gui/logo_" + n + ".png"),
+                Math.round(cx - n / 2f), Math.round(cy - n / 2f), 0, 0, n, n, n, n, color);
     }
 
     /** Draws text vertically centred on {@code cy}. */

@@ -21,6 +21,7 @@ public final class Config {
 
     private static final class Entry {
         Boolean enabled;
+        Integer key;
         Float x, y;
         Map<String, Float> settings = new HashMap<>();
     }
@@ -34,22 +35,48 @@ public final class Config {
         return FabricLoader.getInstance().getConfigDir().resolve("claudevisuals.json");
     }
 
+    private static Path preset(int slot) {
+        return FabricLoader.getInstance().getConfigDir().resolve("claudevisuals-preset" + slot + ".json");
+    }
+
+    public static boolean hasPreset(int slot) {
+        return Files.exists(preset(slot));
+    }
+
     public static void load() {
+        read(path());
+    }
+
+    public static void loadPreset(int slot) {
+        read(preset(slot));
+    }
+
+    public static void save() {
+        write(path());
+    }
+
+    public static void savePreset(int slot) {
+        write(preset(slot));
+    }
+
+    private static void read(Path file) {
         try {
-            if (!Files.exists(path())) return;
-            Data data = GSON.fromJson(Files.readString(path()), Data.class);
+            if (!Files.exists(file)) return;
+            Data data = GSON.fromJson(Files.readString(file), Data.class);
             if (data == null) return;
             for (Module m : Modules.ALL) {
                 Entry e = data.modules.get(m.id);
                 if (e == null) continue;
                 if (e.enabled != null) m.enabled = e.enabled;
+                if (e.key != null) m.key = e.key;
                 if (m instanceof HudElement h && e.x != null && e.y != null) {
                     h.fx = e.x;
                     h.fy = e.y;
                 }
                 for (Setting s : m.settings) {
                     Float v = e.settings.get(s.id);
-                    if (v != null) s.set(v);
+                    // Restore values of FPS Boost belong to this computer, not to a preset.
+                    if (v != null && (s.type != Setting.Type.HIDDEN || file.equals(path()))) s.set(v);
                 }
             }
             for (Setting s : Theme.SETTINGS) {
@@ -61,11 +88,12 @@ public final class Config {
         }
     }
 
-    public static void save() {
+    private static void write(Path file) {
         Data data = new Data();
         for (Module m : Modules.ALL) {
             Entry e = new Entry();
             e.enabled = m.enabled;
+            e.key = m.key;
             if (m instanceof HudElement h) {
                 e.x = h.fx;
                 e.y = h.fy;
@@ -75,7 +103,7 @@ public final class Config {
         }
         for (Setting s : Theme.SETTINGS) data.theme.put(s.id, s.value);
         try {
-            Files.writeString(path(), GSON.toJson(data));
+            Files.writeString(file, GSON.toJson(data));
         } catch (IOException ex) {
             System.err.println("[ClaudeVisuals] config save failed: " + ex);
         }

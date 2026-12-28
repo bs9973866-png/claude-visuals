@@ -47,6 +47,7 @@ abstract class BaseScreen extends Screen {
 
     @Override
     public void removed() {
+        first = true;
         Config.save();
     }
 

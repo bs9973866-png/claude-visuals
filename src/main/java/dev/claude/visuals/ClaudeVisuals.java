@@ -1,6 +1,12 @@
 package dev.claude.visuals;
 
+import dev.claude.visuals.hud.Notifications;
+import dev.claude.visuals.module.Module;
 import dev.claude.visuals.module.Modules;
+import dev.claude.visuals.screen.MainMenuScreen;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.client.gui.screen.TitleScreen;
 import dev.claude.visuals.screen.ClickGuiScreen;
 import dev.claude.visuals.screen.HandEditorScreen;
 import dev.claude.visuals.screen.HudEditorScreen;
@@ -21,6 +27,25 @@ public class ClaudeVisuals implements ClientModInitializer {
         WorldFx.init();
     }
 
+    private static final Set<Integer> heldBinds = new HashSet<>();
+
+    private static void binds(MinecraftClient client) {
+        for (Module m : Modules.ALL) {
+            if (m.key == 0) continue;
+            boolean down = Input.key(m.key);
+            if (down && !heldBinds.contains(m.key) && client.currentScreen == null && client.player != null) {
+                m.enabled = !m.enabled;
+                Notifications.push(m);
+                Config.save();
+            }
+        }
+        for (Module m : Modules.ALL) {
+            if (m.key == 0) continue;
+            if (Input.key(m.key)) heldBinds.add(m.key);
+            else heldBinds.remove(m.key);
+        }
+    }
+
     public static void tick(MinecraftClient client) {
         boolean down = Input.key(GLFW.GLFW_KEY_RIGHT_SHIFT);
         if (down && !openKeyWasDown) {
@@ -32,6 +57,19 @@ public class ClaudeVisuals implements ClientModInitializer {
             }
         }
         openKeyWasDown = down;
+        binds(client);
+        Modules.FPS_BOOST.tick(client);
+        Modules.HIT_COLOR.tick(client);
+        Modules.FULLBRIGHT.tick(client);
+        if (client.world != null && Modules.TIME.enabled) {
+            client.world.setTime(client.world.getTime(), Modules.TIME.time(), false);
+        }
+        // The automated game test needs the vanilla title screen.
+        if (Modules.MAIN_MENU.enabled && client.currentScreen != null
+                && client.currentScreen.getClass() == TitleScreen.class
+                && System.getProperty("fabric.client.gametest") == null) {
+            client.setScreen(new MainMenuScreen());
+        }
         WorldFx.tick(client);
 
         if (client.player != null) {
