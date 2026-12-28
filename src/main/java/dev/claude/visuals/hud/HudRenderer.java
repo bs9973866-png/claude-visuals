@@ -10,11 +10,15 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 
 public final class HudRenderer {
+    /** CPU time of the last HUD frame, for profiling. */
+    public static long nanos;
+
     private HudRenderer() {}
 
     public static void render(DrawContext context) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.options.hudHidden || mc.currentScreen instanceof HudEditorScreen) return;
+        long start = System.nanoTime();
         Modules.KEYSTROKES.poll();
         Gfx g = Gfx.begin(context);
         float k = Theme.scale(g.height);
@@ -37,6 +41,7 @@ public final class HudRenderer {
         if (Modules.CROSSHAIR.enabled) Modules.CROSSHAIR.draw(g, k);
         Notifications.draw(g, k);
         g.end();
+        nanos = System.nanoTime() - start;
     }
 
     public static void animate() {

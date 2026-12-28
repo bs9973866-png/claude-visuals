@@ -6,6 +6,7 @@ import org.joml.Vector3f;
 
 /** Smooth coloured geometry. All inputs are world coordinates. */
 final class Shapes {
+    static int count;
     private final VertexConsumer out;
     private final MatrixStack.Entry entry;
     final double camX, camY, camZ;
@@ -24,6 +25,7 @@ final class Shapes {
     }
 
     void vertex(double x, double y, double z, int color) {
+        count++;
         out.vertex(entry, (float) (x - camX), (float) (y - camY), (float) (z - camZ)).color(color);
     }
 

@@ -13,6 +13,9 @@ import org.joml.Vector3f;
 /** Entry point for everything drawn in the 3D world. */
 public final class WorldFx {
     private static long lastFrame;
+    /** CPU time and vertex count of the last frame, for profiling. */
+    public static long nanos;
+    public static int vertices;
     private static ClientWorld lastWorld;
     /** Current world field of view in degrees, for projecting onto the screen. */
     public static float fov = 70;
@@ -62,6 +65,7 @@ public final class WorldFx {
         Vector3f right = camera.getRotation().transform(new Vector3f(1, 0, 0));
         Vector3f up = camera.getRotation().transform(new Vector3f(0, 1, 0));
         var pos = camera.getCameraPos();
+        Shapes.count = 0;
         Shapes shapes = new Shapes(context.consumers().getBuffer(RenderLayers.debugQuads()),
                 context.matrices().peek(), pos.x, pos.y, pos.z, right, up);
 
@@ -81,5 +85,7 @@ public final class WorldFx {
         float tickProgress = mc.getRenderTickCounter().getTickProgress(false);
         Ambient.render(shapes, world, dt, tickProgress);
         Effects.render(shapes, dt, tickProgress);
+        vertices = Shapes.count;
+        nanos = System.nanoTime() - now;
     }
 }
