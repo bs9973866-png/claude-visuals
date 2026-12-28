@@ -12,6 +12,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class SmokeTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        context.setScreen(dev.claude.visuals.screen.MainMenuScreen::new);
+        context.waitTicks(80);
+        context.takeScreenshot("menu");
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(100);
             context.runOnClient(client -> client.options.getViewDistance().setValue(8));
