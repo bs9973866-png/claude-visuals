@@ -34,7 +34,9 @@ jobs:
           PY
       - run: pip install pillow
         if: always()
-      - run: python3 shots.py configs
+      - run: python3 shots.py mods
+        if: always()
+      - run: python3 shots.py far
         if: always()
       - name: Game log problems
         if: always()
@@ -43,8 +45,9 @@ jobs:
           import glob
           bad = []
           for f in glob.glob('**/logs/latest.log', recursive=True):
-              bad += [l for l in open(f, errors='replace').read().splitlines() if 'claudevisuals' in l.lower() or '/ERROR' in l or 'Exception' in l]
-          text = '\n'.join(bad)[:25000]
+              bad += [l for l in open(f, errors='replace').read().splitlines() if 'BENCH' in l or 'claudevisuals' in l.lower() or '/ERROR' in l or 'Exception' in l]
+          bad.sort(key=lambda l: 'BENCH' not in l)
+          text = '\n'.join(bad)[:7000]
           for i in range(0, len(text), 3600):
               print('::notice title=game%02d::' % (i // 3600) + text[i:i + 3600].replace('%', '%25').replace('\n', '%0A'))
           PY
