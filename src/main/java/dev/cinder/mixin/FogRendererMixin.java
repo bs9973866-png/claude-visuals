@@ -3,6 +3,7 @@ package dev.cinder.mixin;
 import dev.cinder.module.Modules;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.fog.FogRenderer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.world.World;
@@ -58,7 +59,10 @@ public class FogRendererMixin {
     @Unique
     private float cinder$far(float value) {
         if (!Modules.NO_RENDER.hides(Modules.NO_RENDER.fog)) return value;
-        CameraSubmersionType in = MinecraftClient.getInstance().gameRenderer.getCamera().getSubmersionType();
+        // Also runs from the FogRenderer constructor, before gameRenderer is assigned.
+        GameRenderer renderer = MinecraftClient.getInstance().gameRenderer;
+        if (renderer == null) return value;
+        CameraSubmersionType in = renderer.getCamera().getSubmersionType();
         if (in == CameraSubmersionType.WATER || in == CameraSubmersionType.LAVA
                 || in == CameraSubmersionType.POWDER_SNOW) return value;
         return 100000f + value;
