@@ -33,6 +33,7 @@ public final class InventoryElement extends HudElement {
             g.item(stack, sx + 2 * k, sy + 2 * k, 20 * k);
             if (stack.getCount() > 1) {
                 String n = String.valueOf(stack.getCount());
+                g.overlayText(n, sx + 25 * k - g.textWidth(n, 12 * k, true), sy + 19 * k, 12 * k, 0xFF000000);
                 g.overlayText(n, sx + 24 * k - g.textWidth(n, 12 * k, true), sy + 18 * k, 12 * k, Theme.TEXT);
             }
         }

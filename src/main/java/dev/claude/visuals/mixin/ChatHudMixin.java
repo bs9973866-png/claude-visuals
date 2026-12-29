@@ -4,6 +4,7 @@ import dev.claude.visuals.module.Modules;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.hud.ChatHudLine;
 import net.minecraft.text.MutableText;
@@ -37,6 +38,11 @@ public class ChatHudMixin {
         MutableText out = Text.empty();
         if (Modules.CHAT.time()) {
             out.append(Text.literal(LocalTime.now().format(TIME) + " ").formatted(Formatting.DARK_GRAY));
+        }
+        // A gold marker on lines where someone else wrote your name.
+        String own = MinecraftClient.getInstance().getSession().getUsername();
+        if (Modules.CHAT.mentions() && raw.indexOf(own, 1) > 1 && !raw.startsWith("<" + own)) {
+            out.append(Text.literal("» ").formatted(Formatting.GOLD, Formatting.BOLD));
         }
         out.append(message);
         if (repeat) {

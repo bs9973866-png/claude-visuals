@@ -16,7 +16,7 @@ public final class CountersElement extends HudElement {
             {Items.ARROW, Items.SPECTRAL_ARROW, Items.TIPPED_ARROW}};
 
     public CountersElement() {
-        super("counters", "Item Counter", "Тотемы, гэплы, перлы", false, 0.36f, 0.82f, Category.COMBAT);
+        super("counters", "Item Counter", "Тотемы, гэплы, перлы", false, 0.5f, 0.76f, Category.COMBAT);
     }
 
     /** How many of these items are in the inventory and offhand. */
