@@ -33,14 +33,26 @@ jobs:
           for i in range(0, len(text), 3600):
               print('::error title=log%02d::' % (i // 3600) + text[i:i + 3600].replace('%', '%25').replace('\n', '%0A'))
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cinder
-          path: build/libs/*.jar
-      - name: Publish latest jar
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - run: pip install pillow
+        if: always()
+      - run: python3 shots.py menu
+        if: always()
+      - run: python3 shots.py hud
+        if: always()
+      - run: python3 shots.py gui
+        if: always()
+      - run: python3 shots.py theme
+        if: always()
+      - name: Game log problems
+        if: always()
         run: |
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest $(ls build/libs/*.jar | grep -v sources) --title "Cinder (latest)" --notes "Fabric 1.21.11 + Fabric API" --target "$GITHUB_SHA"
+          python3 - <<'PY'
+          import glob
+          bad = []
+          for f in glob.glob('**/logs/latest.log', recursive=True):
+              bad += [l for l in open(f, errors='replace').read().splitlines() if 'BENCH' in l or 'cinder' in l.lower() or '/ERROR' in l or 'Exception' in l]
+          bad.sort(key=lambda l: 'BENCH' not in l)
+          text = '\n'.join(bad)[:7000]
+          for i in range(0, len(text), 3600):
+              print('::notice title=game%02d::' % (i // 3600) + text[i:i + 3600].replace('%', '%25').replace('\n', '%0A'))
+          PY
