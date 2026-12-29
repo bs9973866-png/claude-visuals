@@ -24,6 +24,12 @@ public class CinderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+        if (System.getenv("CINDER_ALL") != null) { // test only: every option on from startup
+            for (Module m : Modules.ALL) {
+                m.enabled = true;
+                for (var s : m.settings) if (s.type == dev.cinder.module.Setting.Type.TOGGLE) s.value = 1;
+            }
+        }
         WorldFx.init();
         dev.cinder.pvp.Utility.init();
     }

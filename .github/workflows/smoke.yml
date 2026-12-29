@@ -21,6 +21,7 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
+          export CINDER_ALL=1
           xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest 2>&1 | tee build.log
       - name: Show errors
         if: failure()

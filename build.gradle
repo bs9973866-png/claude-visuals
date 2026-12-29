@@ -39,3 +39,7 @@ fabricApi {
 }
 
 
+
+// test only: the user plays with Sodium
+repositories { maven { url = "https://api.modrinth.com/maven" } }
+dependencies { modLocalRuntime "maven.modrinth:sodium:mc1.21.11-0.8.15-fabric" }
