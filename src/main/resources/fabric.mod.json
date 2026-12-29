@@ -1,17 +1,26 @@
 {
   "schemaVersion": 1,
-  "id": "claudevisuals",
+  "id": "cinder",
   "version": "${version}",
-  "name": "Claude Visuals",
-  "description": "Smooth ClickGUI and animated HUD.",
+  "name": "Cinder",
+  "description": "PvP and visual client mod: ClickGUI, animated HUD, ambience and utilities.",
   "environment": "client",
-  "icon": "assets/claudevisuals/icon.png",
-  "entrypoints": { "client": ["dev.claude.visuals.ClaudeVisuals"] },
-  "mixins": ["claudevisuals.mixins.json"],
+  "icon": "assets/cinder/icon.png",
+  "entrypoints": {
+    "client": [
+      "dev.cinder.CinderClient"
+    ]
+  },
+  "mixins": [
+    "cinder.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "breaks": {
+    "claudevisuals": "*"
   }
 }

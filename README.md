@@ -1,11 +1,11 @@
-<img src="assets/logo.png" width="128" alt="Claude Visuals">
+<img src="assets/logo.png" width="128" alt="Cinder">
 
-# Claude Visuals
+# Cinder
 
-Визуальный клиентский мод для Minecraft **1.21.11 (Fabric)**.
+PvP и визуальный клиентский мод для Minecraft **1.21.11 (Fabric)**.
 
 ## Что есть
-- ClickGUI со скруглениями, анимациями и шрифтом Inter
+- ClickGUI со скруглениями, анимациями и колонками по категориям
 - HUD: Watermark, FPS/Ping, Coordinates, Keystrokes + CPS, Speed, Clock, Module List, уведомления
 - Визуалы: Target HUD, Crosshair (свой прицел со шкалой удара)
 - Swing Animation (6 стилей), View Model с редактором рук мышкой, Zoom на **C**
@@ -17,7 +17,7 @@
 - FPS Boost, No Render, Kill Effect, Hit Color, Time Changer, Fullbright, Damage Numbers, Item Physics
 - Бинды (средняя кнопка мыши по модулю) и пресеты настроек
 - Редактор HUD: перетаскивание, привязка к краям и центру, сброс
-- Оформление: акцент, прозрачность, скругление, размер, скорость анимаций
+- Оформление: два любых цвета (палитра и HEX), стиль HUD, свечение, прозрачность, скругление, размер, скорость анимаций
 
 ## Управление
 - **Правый Shift** — открыть или закрыть меню
@@ -33,4 +33,4 @@
 ## Новый модуль
 Создать наследника `Module` или `HudElement` и добавить его в `module/Modules.java`.
 
-Шрифт Inter: лицензия в `assets/claudevisuals/font/INTER_LICENSE.txt`.
+Шрифты Fira Sans и Montserrat (SIL OFL).
