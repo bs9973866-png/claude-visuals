@@ -31,7 +31,7 @@ java {
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = 'claudevisuals-test'
+        modId = 'cinder-test'
         enableGameTests = false
         enableClientGameTests = true
         eula = true

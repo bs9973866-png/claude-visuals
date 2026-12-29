@@ -1,7 +1,1 @@
-{
-  "schemaVersion": 1,
-  "id": "claudevisuals-test",
-  "version": "1.0.0",
-  "environment": "client",
-  "entrypoints": { "fabric-client-gametest": ["dev.claude.visuals.test.SmokeTest"] }
-}
+{"schemaVersion":1,"id":"cinder-test","version":"1.0.0","environment":"client","entrypoints":{"fabric-client-gametest":["dev.cinder.test.SmokeTest"]}}
