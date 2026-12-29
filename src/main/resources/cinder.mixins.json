@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "package": "dev.cinder.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MinecraftClientMixin",
+    "InGameHudMixin",
+    "HeldItemRendererMixin",
+    "GameRendererMixin",
+    "SkyRenderingMixin",
+    "FogRendererMixin",
+    "OverlayTextureAccessor",
+    "ClientWorldMixin",
+    "InGameOverlayRendererMixin",
+    "ItemEntityRendererMixin",
+    "ClientNetworkMixin",
+    "InteractionMixin",
+    "MouseMixin",
+    "EntityLookMixin",
+    "CameraMixin",
+    "TextVisitMixin",
+    "ChatHudAccessor",
+    "ChatHudMixin",
+    "ShulkerMixin",
+    "PlayerLabelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

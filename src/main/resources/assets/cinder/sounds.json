@@ -1,0 +1,22 @@
+{
+  "click": {
+    "sounds": [
+      "cinder:click"
+    ]
+  },
+  "bell": {
+    "sounds": [
+      "cinder:bell"
+    ]
+  },
+  "pop": {
+    "sounds": [
+      "cinder:pop"
+    ]
+  },
+  "kill": {
+    "sounds": [
+      "cinder:kill"
+    ]
+  }
+}
