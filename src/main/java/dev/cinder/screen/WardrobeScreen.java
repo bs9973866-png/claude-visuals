@@ -39,7 +39,7 @@ public final class WardrobeScreen extends BaseScreen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (client.world == null) context.fillGradient(0, 0, width, height, 0xFF1D2A6B, 0xFFB4588F);
-        else context.fillGradient(0, 0, width, height, 0x40080814, 0x70080814);
+        else context.fillGradient(0, 0, width, height, 0x90080814, 0xC0080814);
     }
 
     @Override
@@ -143,7 +143,7 @@ public final class WardrobeScreen extends BaseScreen {
         }
         float scale = (float) client.getWindow().getScaleFactor();
         Vector3f offset = new Vector3f(0, state.height / 2 + 0.15f, 0);
-        ctx.addEntity(state, 150 * k / scale, offset, new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(),
+        ctx.addEntity(state, 125 * k / scale, offset, new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(),
                 Math.round(x / scale), Math.round(y / scale), Math.round((x + w) / scale),
                 Math.round((y + h - 30 * k) / scale));
     }
