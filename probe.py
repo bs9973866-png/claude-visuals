@@ -1,19 +1,13 @@
 import subprocess, zipfile, glob, os
 cp = open('cp.txt').read()
 C = 'net.minecraft.client.'
-classes = [C+x for x in '''render.GameRenderer gui.DrawContext gui.render.state.GuiRenderState gui.render.state.SimpleGuiElementRenderState
+classes = [C+x for x in 'gl.SamplerCache gui.ScreenRect gui.render.state.GuiElementRenderState'.split()]
 gui.render.GuiRenderer texture.TextureSetup gl.RenderPipelines gl.Framebuffer texture.AbstractTexture
 render.entity.feature.FeatureRenderer render.entity.PlayerEntityRenderer render.entity.LivingEntityRenderer
 render.entity.model.PlayerEntityModel render.entity.model.BipedEntityModel render.entity.state.PlayerEntityRenderState
 render.entity.state.BipedEntityRenderState render.entity.state.LivingEntityRenderState
 render.command.OrderedRenderCommandQueue render.command.RenderCommandQueue model.ModelPart util.math.MatrixStack
 render.RenderLayer render.RenderLayers render.VertexConsumer gui.screen.ingame.InventoryScreen'''.split()]
-classes += ['com.mojang.blaze3d.systems.CommandEncoder','com.mojang.blaze3d.systems.GpuDevice','com.mojang.blaze3d.systems.RenderSystem',
- 'com.mojang.blaze3d.textures.GpuTexture','com.mojang.blaze3d.textures.GpuTextureView','com.mojang.blaze3d.textures.GpuSampler',
- 'com.mojang.blaze3d.pipeline.RenderPipeline','com.mojang.blaze3d.pipeline.RenderPipeline$Builder','com.mojang.blaze3d.pipeline.RenderPipeline$Snippet',
- 'net.minecraft.client.render.VertexFormats',
- 'net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback',
- 'net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback$RegistrationHelper']
 out = ''
 for c in classes:
     r = subprocess.run(['javap','-p','-cp',cp,c], capture_output=True, text=True)
