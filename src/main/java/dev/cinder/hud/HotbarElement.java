@@ -74,7 +74,7 @@ public final class HotbarElement extends HudElement {
             if (!extra.isEmpty()) g.text(extra.trim(), x + 2 * k, y + 7 * k, 12 * k, true, Theme.TEXT);
 
             float progress = xp.to(p.experienceProgress, Theme.speed());
-            g.round(x, barY, w, 3 * k, k, Theme.hudBackground());
+            g.round(x, barY, w, 3 * k, k, Theme.CARD_HOVER);
             if (progress > 0.005f) g.round(x, barY, w * progress, 3 * k, k, 0xFF9BD67A);
             if (p.experienceLevel > 0) {
                 String level = "ур. " + p.experienceLevel;
@@ -110,8 +110,8 @@ public final class HotbarElement extends HudElement {
 
     private static void bar(Gfx g, float x, float y, float w, float value, int color, String label, String number,
             float k) {
-        g.round(x, y, w, 18 * k, 6 * k, Theme.hudBackground());
-        if (value > 0.01f) g.round(x, y, Math.max(12 * k, w * value), 18 * k, 6 * k, color);
+        g.glass(x, y, w, 18 * k, 9 * k, Theme.tint());
+        if (value > 0.01f) g.round(x, y, Math.max(18 * k, w * value), 18 * k, 9 * k, (color & 0xFFFFFF) | 0xC0000000);
         g.text(label, x + 8 * k, y + 9 * k, 12 * k, true, Theme.TEXT);
         g.text(number, x + w - 8 * k - g.textWidth(number, 12 * k, true), y + 9 * k, 12 * k, true, Theme.TEXT);
     }

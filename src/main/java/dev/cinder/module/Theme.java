@@ -5,24 +5,27 @@ import java.util.List;
 public final class Theme {
     private Theme() {}
 
-    public static final Setting ACCENT = Setting.color("color1", "Основной цвет", 0xFF6A2B);
-    public static final Setting ACCENT2 = Setting.color("color2", "Второй цвет", 0xFFC247);
-    public static final Setting STYLE = Setting.mode("hudStyle", "Стиль HUD", 0, "Угли", "Полоса", "Чистый");
-    public static final Setting GLOW = Setting.toggle("glow", "Свечение", true);
-    public static final Setting OPACITY = Setting.slider("panel", "Фон HUD, %", 80, 0, 100, 5);
-    public static final Setting ROUNDING = Setting.slider("corner", "Скругление", 5, 0, 20, 1);
+    public static final Setting ACCENT = Setting.color("glassColor1", "Основной цвет", 0x8B7BFF);
+    public static final Setting ACCENT2 = Setting.color("glassColor2", "Второй цвет", 0x4FD8FF);
+    public static final Setting GLASS = Setting.mode("glass", "Стекло", 0, "Жидкое", "Простое");
+    public static final Setting OPACITY = Setting.slider("glassTint", "Затемнение стекла, %", 40, 0, 90, 5);
+    public static final Setting ROUNDING = Setting.slider("glassRadius", "Скругление", 16, 0, 28, 2);
     public static final Setting SCALE = Setting.slider("scale", "Размер, %", 100, 70, 150, 5);
     public static final Setting SPEED = Setting.slider("animSpeed", "Скорость анимаций", 12, 4, 24, 1);
 
     public static final List<Setting> SETTINGS =
-            List.of(ACCENT, ACCENT2, STYLE, GLOW, OPACITY, ROUNDING, SCALE, SPEED);
+            List.of(ACCENT, ACCENT2, GLASS, OPACITY, ROUNDING, SCALE, SPEED);
 
-    public static final int BG = 0xFF0E0C11;
-    public static final int SIDEBAR = 0xFF141118;
-    public static final int CARD = 0xFF1D1922;
-    public static final int CARD_HOVER = 0xFF2C2633;
-    public static final int TEXT = 0xFFF7F1EC;
-    public static final int MUTED = 0xFF948B9C;
+    public static final int BG = 0xFF12121F;
+    public static final int CARD = 0x22FFFFFF;
+    public static final int CARD_HOVER = 0x40FFFFFF;
+    public static final int TEXT = 0xFFFFFFFF;
+    public static final int MUTED = 0xFFB9B7CC;
+
+    /** Glass tint: dark enough for white text, set by the user. */
+    public static int tint() {
+        return (Math.round(OPACITY.value * 2.55f) << 24) | 0x14162C;
+    }
 
     public static int accent() {
         return ACCENT.rgb();
@@ -45,10 +48,6 @@ public final class Theme {
 
     public static float speed() {
         return SPEED.value;
-    }
-
-    public static int hudBackground() {
-        return (Math.round(OPACITY.value * 2.55f) << 24) | (BG & 0xFFFFFF);
     }
 
     /** UI scale factor for the given framebuffer height. */

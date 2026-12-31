@@ -75,6 +75,7 @@ public final class Modules {
             new Module("damagenumbers", "Damage Numbers", "Цифры урона", Category.WORLD, false);
     public static final Module ITEM_PHYSICS =
             new Module("itemphysics", "Item Physics", "Предметы лежат на земле", Category.WORLD, false);
+    public static final CosmeticsModule COSMETICS = new CosmeticsModule();
     public static final Module MAIN_MENU =
             new Module("mainmenu", "Main Menu", "Своё главное меню", Category.MISC, true);
     public static final Module NOTIFICATIONS =
@@ -122,7 +123,7 @@ public final class Modules {
                     BLOCK_OUTLINE, ARMOR, POTIONS,
                     COMPASS, SESSION, TRAILS, FIREFLIES, PETALS, HIT_MARKER, LOW_HP, HOTBAR, SCOREBOARD,
                     FPS_BOOST, NO_RENDER, KILL_EFFECT, HIT_COLOR, TIME, FULLBRIGHT, DAMAGE_NUMBERS, ITEM_PHYSICS,
-                    MAIN_MENU, NOTIFICATIONS,
+                    MAIN_MENU, NOTIFICATIONS, COSMETICS,
                     TOGGLE_SPRINT, TOGGLE_SNEAK, COOLDOWNS, COUNTERS, WARNINGS, TOTEM_POPS, COMBO, HIT_SOUND,
                     NAMETAGS, TNT_TIMER, STATS, TPS, INVENTORY, WAYPOINTS, DEATH_POINT, CHAT, FRIENDS,
                     COMMAND_BINDS, SHULKER, AUTO_GG, RECONNECT, STREAMER, FREELOOK);

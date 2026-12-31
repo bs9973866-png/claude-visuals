@@ -81,7 +81,7 @@ final class WorldLabels {
 
     private static void label(Gfx g, String text, float cx, float cy, int color, float k) {
         float w = g.textWidth(text, 14 * k, true) + 16 * k;
-        g.round(cx - w / 2, cy - 11 * k, w, 22 * k, 7 * k, Theme.hudBackground());
+        g.glass(cx - w / 2, cy - 11 * k, w, 22 * k, 11 * k, Theme.tint());
         g.textCentered(text, cx, cy, 14 * k, true, color);
     }
 
@@ -93,7 +93,7 @@ final class WorldLabels {
         float nameW = g.textWidth(name, 14 * k, true);
         float w = nameW + g.textWidth(health, 14 * k, true) + 26 * k;
         float x = cx - w / 2, y = cy - 26 * k;
-        g.round(x, y, w, 24 * k, 7 * k, Theme.hudBackground());
+        g.glass(x, y, w, 24 * k, 12 * k, Theme.tint());
         g.text(name, x + 9 * k, y + 11 * k, 14 * k, true, friend ? 0xFF7FB77E : Theme.TEXT);
         g.text(health, x + nameW + 17 * k, y + 11 * k, 14 * k, true, Theme.accent());
         float ratio = Math.min(1, p.getHealth() / p.getMaxHealth());

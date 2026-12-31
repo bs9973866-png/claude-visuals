@@ -19,7 +19,7 @@ public final class ModuleListElement extends HudElement {
         List<Module> list = new ArrayList<>();
         for (Module m : Modules.ALL) {
             // HUD panels are visible anyway, so only list the rest.
-            if (m.category != Category.HUD && m != Modules.NOTIFICATIONS
+            if (m.category != Category.HUD && m != Modules.NOTIFICATIONS && m != Modules.COSMETICS
                     && (m.enabled || m.visibility.value > 0.01f)) list.add(m);
         }
         list.sort(Comparator.comparingInt((Module m) -> -g.textWidth(m.name, 16 * k, true)));
@@ -29,14 +29,14 @@ public final class ModuleListElement extends HudElement {
     @Override
     public float width(Gfx g, float k) {
         float w = 90 * k;
-        for (Module m : entries(g, k)) w = Math.max(w, g.textWidth(m.name, 16 * k, true) + 26 * k);
+        for (Module m : entries(g, k)) w = Math.max(w, g.textWidth(m.name, 16 * k, true) + 30 * k);
         return w;
     }
 
     @Override
     public float height(Gfx g, float k) {
         float h = 0;
-        for (Module m : entries(g, k)) h += 26 * k * m.visibility.value;
+        for (Module m : entries(g, k)) h += 30 * k * m.visibility.value;
         return Math.max(26 * k, h);
     }
 
@@ -53,10 +53,10 @@ public final class ModuleListElement extends HudElement {
             // A wave of the two theme colours travels down the list.
             float wave = (float) (Math.sin(System.currentTimeMillis() / 700.0 - rowY / (90.0 * k)) * 0.5 + 0.5);
             int color = Theme.gradient(wave);
-            g.rect(rowX, rowY, w, 26 * k * t, Theme.hudBackground());
-            g.rect(alignRight ? rowX + w - 3 * k : rowX, rowY, 3 * k, 26 * k * t, color);
-            g.text(m.name, rowX + (alignRight ? 8 : 13) * k, rowY + 13 * k, 16 * k, true, color);
-            rowY += 26 * k * t;
+            g.glass(rowX, rowY, w, 26 * k * t, 13 * k, Theme.tint());
+            g.circle(alignRight ? rowX + w - 9 * k : rowX + 9 * k, rowY + 13 * k * t, 3 * k * t, color);
+            g.text(m.name, rowX + (alignRight ? 8 : 18) * k, rowY + 13 * k, 15 * k, true, Theme.TEXT);
+            rowY += 30 * k * t;
         }
         g.alpha = base;
     }

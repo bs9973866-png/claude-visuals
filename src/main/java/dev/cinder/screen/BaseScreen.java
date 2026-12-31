@@ -16,6 +16,7 @@ abstract class BaseScreen extends Screen {
     protected boolean rightDown;
     private boolean first = true;
     protected final Anim open = new Anim();
+    protected DrawContext ctx;
 
     BaseScreen(String title) {
         super(Text.literal(title));
@@ -33,6 +34,7 @@ abstract class BaseScreen extends Screen {
         rightDown = r;
         first = false;
 
+        ctx = context;
         Gfx g = Gfx.begin(context);
         g.alpha = open.to(1, Theme.speed());
         draw(g, Theme.scale(g.height));

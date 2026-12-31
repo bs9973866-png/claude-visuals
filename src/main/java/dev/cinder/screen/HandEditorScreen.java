@@ -58,7 +58,7 @@ public final class HandEditorScreen extends BaseScreen {
         lastY = my;
 
         float w = 520 * k, x = (g.width - w) / 2f, y = 24 * k;
-        g.round(x, y, w, 76 * k, 14 * k, Theme.hudBackground());
+        g.glass(x, y, w, 76 * k, 18 * k, Theme.tint());
         g.textCentered("ЛКМ: двигать   Колесо: размер   ПКМ: вращать", g.width / 2f, y + 22 * k, 16 * k, true,
                 Theme.TEXT);
         float bw = 140 * k, bh = 32 * k, by = y + 38 * k;
