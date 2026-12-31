@@ -36,8 +36,8 @@ public class SmokeTest implements FabricClientGameTest {
             context.runOnClient(client -> client.options.setPerspective(Perspective.THIRD_PERSON_BACK));
             context.waitTicks(30);
             context.takeScreenshot("back");
-            context.runOnClient(client -> client.options.setPerspective(Perspective.THIRD_PERSON_FRONT));
-            context.waitTicks(20);
+            context.runOnClient(client -> dev.cinder.cosmetic.Emotes.play(3));
+            context.waitTicks(23);
             context.takeScreenshot("front");
         }
     }
