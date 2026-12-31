@@ -2,12 +2,6 @@ import subprocess, zipfile, glob, os
 cp = open('cp.txt').read()
 C = 'net.minecraft.client.'
 classes = [C+x for x in 'gl.SamplerCache gui.ScreenRect gui.render.state.GuiElementRenderState'.split()]
-gui.render.GuiRenderer texture.TextureSetup gl.RenderPipelines gl.Framebuffer texture.AbstractTexture
-render.entity.feature.FeatureRenderer render.entity.PlayerEntityRenderer render.entity.LivingEntityRenderer
-render.entity.model.PlayerEntityModel render.entity.model.BipedEntityModel render.entity.state.PlayerEntityRenderState
-render.entity.state.BipedEntityRenderState render.entity.state.LivingEntityRenderState
-render.command.OrderedRenderCommandQueue render.command.RenderCommandQueue model.ModelPart util.math.MatrixStack
-render.RenderLayer render.RenderLayers render.VertexConsumer gui.screen.ingame.InventoryScreen'''.split()]
 out = ''
 for c in classes:
     r = subprocess.run(['javap','-p','-cp',cp,c], capture_output=True, text=True)
