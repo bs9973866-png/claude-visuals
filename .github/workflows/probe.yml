@@ -2,6 +2,9 @@ name: probe
 on:
   push:
     branches: [api-probe]
+    paths: [probe.py, .github/workflows/probe.yml]
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -13,3 +16,7 @@ jobs:
         with: { gradle-version: 9.2.1 }
       - run: gradle cp compileJava
       - run: python3 probe.py
+      - run: |
+          git config user.name probe; git config user.email probe@localhost
+          git add -f result.txt; git add -f shaders.txt || true
+          git commit -qm result && git push -q

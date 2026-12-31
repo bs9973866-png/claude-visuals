@@ -1,18 +1,38 @@
-import subprocess, sys
+import subprocess, zipfile, glob, os
 cp = open('cp.txt').read()
-groups = {
- 'held': ['net.minecraft.client.render.item.HeldItemRenderer'],
- 'game': ['net.minecraft.client.render.GameRenderer','net.minecraft.client.render.Camera'],
- 'layers': ['net.minecraft.client.render.RenderLayers','net.minecraft.client.render.VertexConsumer'],
- 'fabric': ['net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents','net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext','net.fabricmc.fabric.api.client.rendering.v1.world.WorldTerrainRenderContext','net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents$AfterEntities'],
- 'misc': ['net.minecraft.client.util.math.MatrixStack','net.minecraft.client.render.state.CameraRenderState','net.minecraft.client.render.state.WorldRenderState'],
-}
-for name, classes in groups.items():
-    out = subprocess.run(['javap','-p','-cp',cp]+classes, capture_output=True, text=True)
-    lines = [l.strip().replace('net.minecraft.','m.').replace('public ','') for l in (out.stdout+out.stderr).splitlines()
-             if ('(' in l or 'class' in l or 'interface' in l or 'error' in l)]
-    if name in ('game','held'):
-        lines = [l for l in lines if any(w in l for w in ('class','renderFirstPersonItem','swing','Swing','Equip','renderItem','getFov','Offset','getCameraPos','getPos','getYaw','getPitch','getRotation','renderHand','Camera'))]
-    text = '\n'.join(lines)
-    for i in range(0, min(len(text), 36000), 3600):
-        print(f'::notice title={name}{i//3600:02d}::' + text[i:i+3600].replace('%','%25').replace('\n','%0A'))
+C = 'net.minecraft.client.'
+classes = [C+x for x in '''render.GameRenderer gui.DrawContext gui.render.state.GuiRenderState gui.render.state.SimpleGuiElementRenderState
+gui.render.GuiRenderer texture.TextureSetup gl.RenderPipelines gl.Framebuffer texture.AbstractTexture
+render.entity.feature.FeatureRenderer render.entity.PlayerEntityRenderer render.entity.LivingEntityRenderer
+render.entity.model.PlayerEntityModel render.entity.model.BipedEntityModel render.entity.state.PlayerEntityRenderState
+render.entity.state.BipedEntityRenderState render.entity.state.LivingEntityRenderState
+render.command.OrderedRenderCommandQueue render.command.RenderCommandQueue model.ModelPart util.math.MatrixStack
+render.RenderLayer render.RenderLayers render.VertexConsumer gui.screen.ingame.InventoryScreen'''.split()]
+classes += ['com.mojang.blaze3d.systems.CommandEncoder','com.mojang.blaze3d.systems.GpuDevice','com.mojang.blaze3d.systems.RenderSystem',
+ 'com.mojang.blaze3d.textures.GpuTexture','com.mojang.blaze3d.textures.GpuTextureView','com.mojang.blaze3d.textures.GpuSampler',
+ 'com.mojang.blaze3d.pipeline.RenderPipeline','com.mojang.blaze3d.pipeline.RenderPipeline$Builder','com.mojang.blaze3d.pipeline.RenderPipeline$Snippet',
+ 'net.minecraft.client.render.VertexFormats',
+ 'net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback',
+ 'net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback$RegistrationHelper']
+out = ''
+for c in classes:
+    r = subprocess.run(['javap','-p','-cp',cp,c], capture_output=True, text=True)
+    out += f'\n=== {c}\n' + (r.stdout + r.stderr).replace('net.minecraft.','m.').replace('public ','')
+r = subprocess.run(['javap','-p','-c','-cp',cp,C+'render.GameRenderer'], capture_output=True, text=True).stdout
+lines = r.splitlines()
+for i,l in enumerate(lines):
+    if ' render(net.minecraft.client.render.RenderTickCounter, boolean)' in l:
+        j = i+1
+        body = []
+        while j < len(lines) and lines[j].strip():
+            if 'invoke' in lines[j]: body.append(lines[j].strip())
+            j += 1
+        out += '\n=== GameRenderer.render calls\n' + '\n'.join(body)
+open('result.txt','w').write(out)
+for jar in cp.split(':'):
+    if 'minecraft' in os.path.basename(jar).lower() and jar.endswith('.jar'):
+        z = zipfile.ZipFile(jar)
+        names = [n for n in z.namelist() if n.startswith('assets/minecraft/shaders/') and ('position_tex_color' in n or 'core/gui' in n or 'include/' in n)]
+        if names:
+            with open('shaders.txt','w') as f:
+                for n in names: f.write(f'\n=== {n}\n' + z.read(n).decode())
