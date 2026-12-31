@@ -171,28 +171,20 @@ public final class Gfx {
         ctx.getMatrices().popMatrix();
     }
 
-    /** A HUD panel in the chosen style. */
-    public void panel(float x, float y, float w, float h, float k) {
-        float r = Theme.ROUNDING.value * k;
-        int style = (int) Theme.STYLE.value;
-        if (Theme.OPACITY.value > 40) {
-            if (Theme.GLOW.on() && style != 2) glow(x, y, w, h, r, 7 * k);
-            else shadow(x, y, w, h, r, 8 * k);
-        }
-        round(x, y, w, h, r, Theme.hudBackground());
-        float t = Math.max(1, Math.round(2 * k));
-        if (style == 0) {
-            hgradient(x + r, y, w - r * 2, t, Theme.accent(), Theme.accent2());
-        } else if (style == 1) {
-            gradient(x, y + r, t + 1, h - r * 2, Theme.accent(), Theme.accent2());
-        }
+    /** A piece of liquid glass; falls back to a translucent panel. */
+    public void glass(float fx, float fy, float fw, float fh, float radius, int tint) {
+        int x = Math.round(fx), y = Math.round(fy), w = Math.round(fw), h = Math.round(fh);
+        if (w <= 0 || h <= 0 || alpha < 0.02f) return;
+        int r = Math.max(0, Math.min(Math.round(radius), Math.min(w, h) / 2));
+        if (Glass.draw(ctx, x, y, w, h, r, tint, alpha)) return;
+        round(x, y, w, h, r, Theme.mix(tint, 0xFF2A2C4A, 0.35f) | 0x80000000);
+        round(x + r, y, w - r * 2, Math.max(1, h / 90f), 0, 0x55FFFFFF);
     }
 
-    /** Soft coloured halo around a rectangle. */
-    public void glow(float x, float y, float w, float h, float radius, float size) {
-        int rgb = Theme.gradient(0.5f) & 0xFFFFFF;
-        round(x - size, y - size, w + size * 2, h + size * 2, radius + size, rgb | 0x0C000000);
-        round(x - size / 2, y - size / 2, w + size, h + size, radius + size / 2, rgb | 0x14000000);
+    /** A HUD panel. */
+    public void panel(float x, float y, float w, float h, float k) {
+        shadow(x, y, w, h, Theme.ROUNDING.value * k, 8 * k);
+        glass(x, y, w, h, Theme.ROUNDING.value * k, Theme.tint());
     }
 
     /** Horizontal gradient, built from a few strips. */

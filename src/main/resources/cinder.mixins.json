@@ -22,7 +22,10 @@
     "ChatHudAccessor",
     "ChatHudMixin",
     "ShulkerMixin",
-    "PlayerLabelMixin"
+    "PlayerLabelMixin",
+    "DrawContextAccessor",
+    "GuiCaptureMixin",
+    "PlayerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

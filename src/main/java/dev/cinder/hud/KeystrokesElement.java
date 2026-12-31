@@ -46,9 +46,9 @@ public final class KeystrokesElement extends HudElement {
 
     private void cap(Gfx g, int index, boolean down, String label, String sub, float x, float y, float w, float h, float k) {
         float t = press[index].to(down ? 1 : 0, Theme.speed() * 2);
-        float r = Math.min(Theme.ROUNDING.value, 10) * k;
-        g.round(x, y, w, h, r, Theme.mix(Theme.hudBackground(), Theme.gradient(index / 6f), t));
-        g.rect(x + r, y + h - 2 * k, w - r * 2, 2 * k, Theme.gradient(index / 6f));
+        float r = Math.min(Theme.ROUNDING.value, 14) * k;
+        g.glass(x, y, w, h, r, Theme.tint());
+        if (t > 0.01f) g.round(x, y, w, h, r, (Theme.gradient(index / 6f) & 0xFFFFFF) | ((int) (t * 170) << 24));
         if (sub == null) {
             g.textCentered(label, x + w / 2, y + h / 2, 16 * k, true, Theme.TEXT);
         } else {

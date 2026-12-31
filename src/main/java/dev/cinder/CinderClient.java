@@ -32,6 +32,7 @@ public class CinderClient implements ClientModInitializer {
         }
         WorldFx.init();
         dev.cinder.pvp.Utility.init();
+        dev.cinder.cosmetic.CosmeticsFeature.init();
     }
 
     private static final Set<Integer> heldBinds = new HashSet<>();
@@ -65,6 +66,7 @@ public class CinderClient implements ClientModInitializer {
         }
         openKeyWasDown = down;
         binds(client);
+        dev.cinder.cosmetic.Emotes.tick(client);
         dev.cinder.pvp.Utility.tick(client);
         Modules.FPS_BOOST.tick(client);
         Modules.HIT_COLOR.tick(client);
