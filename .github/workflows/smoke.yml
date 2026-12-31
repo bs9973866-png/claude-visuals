@@ -36,13 +36,11 @@ jobs:
           PY
       - run: pip install pillow
         if: always()
-      - run: python3 shots.py menu
-        if: always()
-      - run: python3 shots.py hud
-        if: always()
-      - run: python3 shots.py gui
-        if: always()
       - run: python3 shots.py theme
+        if: always()
+      - run: python3 shots.py back
+        if: always()
+      - run: python3 shots.py front
         if: always()
       - name: Game log problems
         if: always()
