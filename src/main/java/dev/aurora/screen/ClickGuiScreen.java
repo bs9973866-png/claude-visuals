@@ -32,6 +32,8 @@ public final class ClickGuiScreen extends BaseScreen {
     private static String window;
     private static Module expanded;
     private static String query = "";
+    /** The song title typed into the music window. */
+    private String title = "";
 
     private final ColorPicker picker = new ColorPicker();
     private final Map<Object, Anim> anims = new HashMap<>();
@@ -60,6 +62,9 @@ public final class ClickGuiScreen extends BaseScreen {
 
     @Override
     public boolean charTyped(CharInput input) {
+        if ("music".equals(window) && title.length() < 60 && input.codepoint() >= 32) {
+            title += Character.toString(input.codepoint());
+        }
         if (binding == null && window == null && query.length() < 20 && input.codepoint() >= 32) {
             query += Character.toString(input.codepoint());
         }
@@ -68,6 +73,16 @@ public final class ClickGuiScreen extends BaseScreen {
 
     @Override
     public boolean keyPressed(KeyInput input) {
+        if ("music".equals(window)) {
+            if (input.key() == GLFW.GLFW_KEY_BACKSPACE && !title.isEmpty()) {
+                title = title.substring(0, title.length() - 1);
+                return true;
+            }
+            if (input.key() == GLFW.GLFW_KEY_ENTER || input.key() == GLFW.GLFW_KEY_KP_ENTER) {
+                find();
+                return true;
+            }
+        }
         if (input.key() == GLFW.GLFW_KEY_BACKSPACE && binding == null && !query.isEmpty()) {
             query = query.substring(0, query.length() - 1);
             return true;
@@ -90,6 +105,7 @@ public final class ClickGuiScreen extends BaseScreen {
 
     private List<String> songs = List.of();
     private int page;
+    private long listed;
 
     @Override
     protected void draw(Gfx g, float k) {
@@ -315,6 +331,7 @@ public final class ClickGuiScreen extends BaseScreen {
                 case 2 -> {
                     window = "music".equals(window) ? null : "music";
                     songs = Lyrics.songs();
+                    Lyrics.fetchMissing();
                 }
                 case 3 -> window = "theme".equals(window) ? null : "theme";
                 case 4 -> window = "configs".equals(window) ? null : "configs";
@@ -331,7 +348,7 @@ public final class ClickGuiScreen extends BaseScreen {
         if (theme) {
             for (Setting s : Theme.SETTINGS) h += rowHeight(s, k);
         } else if ("music".equals(window)) {
-            h += (96 + Math.max(1, Math.min(6, songs.size())) * 42) * k;
+            h += (146 + Math.max(1, Math.min(5, songs.size())) * 42) * k;
         } else {
             h += 244 * k;
         }
@@ -356,25 +373,45 @@ public final class ClickGuiScreen extends BaseScreen {
         if (close) window = null;
     }
 
+    private void find() {
+        if (title.isBlank()) return;
+        Lyrics.search(title);
+        title = "";
+    }
+
     private void music(Gfx g, float x, float y, float w, float k) {
-        int pages = Math.max(1, (songs.size() + 5) / 6);
+        // Texts downloaded while the window is open appear in the list.
+        if (System.currentTimeMillis() - listed > 500) {
+            listed = System.currentTimeMillis();
+            songs = Lyrics.songs();
+        }
+        g.round(x, y, w - 78 * k, 36 * k, 12 * k, Theme.CARD);
+        String typed = title.length() > 22 ? "…" + title.substring(title.length() - 21) : title;
+        g.text(title.isEmpty() ? "Название песни…" : typed + "_", x + 12 * k, y + 18 * k, 14 * k, false,
+                title.isEmpty() ? Theme.MUTED : Theme.TEXT);
+        if (button(g, "Найти", x + w - 72 * k, y, 72 * k, 36 * k, Theme.accent(), k)) find();
+        y += 48 * k;
+
+        int pages = Math.max(1, (songs.size() + 4) / 5);
         page = Math.min(page, pages - 1);
         if (songs.isEmpty()) g.text("Пока нет песен", x, y + 20 * k, 14 * k, false, Theme.MUTED);
-        for (int i = 0; i < 6 && page * 6 + i < songs.size(); i++) {
-            String song = songs.get(page * 6 + i);
+        for (int i = 0; i < 5 && page * 5 + i < songs.size(); i++) {
+            String song = songs.get(page * 5 + i);
             boolean playing = song.equals(Lyrics.current());
             String name = song.length() > 24 ? song.substring(0, 23) + "…" : song;
-            String label = (playing ? "■  " : "▶  ") + name + (Lyrics.hasAudio(song) ? "" : "  (только текст)");
+            String note = Lyrics.searching(song) ? "  (ищу…)" : !Lyrics.hasText(song) ? "  (нет текста)"
+                    : Lyrics.hasAudio(song) ? "" : "  (только текст)";
+            String label = (playing ? "■  " : "▶  ") + name + note;
             if (button(g, label, x, y + i * 42 * k, w, 36 * k, playing ? Theme.accent() : Theme.CARD, k)) {
                 if (playing) Lyrics.stop();
                 else Lyrics.play(song);
             }
         }
-        float below = y + Math.max(1, Math.min(6, songs.size())) * 42 * k;
+        float below = y + Math.max(1, Math.min(5, songs.size())) * 42 * k;
         if (pages > 1 && button(g, "Ещё (" + (page + 1) + "/" + pages + ")", x, below, w, 24 * k, Theme.CARD, k)) {
             page = (page + 1) % pages;
         }
-        g.text("Файлы .lrc и .ogg с одним именем:", x, below + 36 * k, 11 * k, false, Theme.MUTED);
+        g.text("Музыку (mp3 или ogg) клади сюда:", x, below + 36 * k, 11 * k, false, Theme.MUTED);
         g.text("config/aurora/lyrics", x, below + 51 * k, 11 * k, true, Theme.accent());
     }
 

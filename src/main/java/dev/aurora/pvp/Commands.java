@@ -19,6 +19,10 @@ public final class Commands {
                 .executes(c -> say(c.getSource(), "/aurora friend add|del <ник>, /aurora friend list\n"
                         + "/aurora wp add|del <имя>, /aurora wp list\n"
                         + "/aurora bind <клавиша> <команда>, /aurora unbind <клавиша>, /aurora bind"))
+                .then(literal("song").then(argument("title", StringArgumentType.greedyString()).executes(c -> {
+                    dev.aurora.lyrics.Lyrics.search(StringArgumentType.getString(c, "title"));
+                    return 1;
+                })))
                 .then(literal("friend")
                         .then(literal("add").then(argument("name", StringArgumentType.word()).executes(c -> {
                             String name = StringArgumentType.getString(c, "name");

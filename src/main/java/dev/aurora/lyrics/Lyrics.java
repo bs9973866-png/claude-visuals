@@ -14,7 +14,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import org.lwjgl.glfw.GLFW;
 
-/** The player's own songs: config/aurora/lyrics/name.lrc with an optional name.ogg next to it. */
+/**
+ * The player's own songs in config/aurora/lyrics: name.mp3 or name.ogg, with the timed
+ * text in name.lrc. A missing text is downloaded by the song's name.
+ */
 public final class Lyrics {
     private Lyrics() {}
 
@@ -50,18 +53,93 @@ public final class Lyrics {
         }
     }
 
+    /** Every song there is a text or a sound file for. */
     public static List<String> songs() {
         try (Stream<Path> files = Files.list(folder())) {
             return files.map(p -> p.getFileName().toString())
-                    .filter(n -> n.toLowerCase(java.util.Locale.ROOT).endsWith(".lrc"))
-                    .map(n -> n.substring(0, n.length() - 4)).sorted().toList();
+                    .filter(n -> n.toLowerCase(java.util.Locale.ROOT).matches(".+\\.(lrc|mp3|ogg)"))
+                    .map(n -> n.substring(0, n.length() - 4)).distinct().sorted().toList();
         } catch (IOException ex) {
             return List.of();
         }
     }
 
+    /** The sound file of a song, or null. */
+    private static Path sound(String song) {
+        try (Stream<Path> files = Files.list(folder())) {
+            return files.filter(p -> {
+                String n = p.getFileName().toString();
+                return n.length() == song.length() + 4 && n.startsWith(song)
+                        && n.toLowerCase(java.util.Locale.ROOT).matches(".+\\.(mp3|ogg)");
+            }).findFirst().orElse(null);
+        } catch (IOException ex) {
+            return null;
+        }
+    }
+
     public static boolean hasAudio(String song) {
-        return Files.exists(folder().resolve(song + ".ogg"));
+        return sound(song) != null;
+    }
+
+    public static boolean hasText(String song) {
+        return Files.exists(folder().resolve(song + ".lrc"));
+    }
+
+    /** Songs already asked for, so each is looked up once. */
+    private static final java.util.Set<String> SEARCHED = new java.util.HashSet<>();
+
+    public static boolean searching(String song) {
+        return SEARCHING.contains(song);
+    }
+
+    private static final java.util.Set<String> SEARCHING = new java.util.HashSet<>();
+
+    /** Downloads the texts of all sound files that have none. */
+    public static void fetchMissing() {
+        for (String song : songs()) {
+            if (!hasText(song) && !SEARCHED.contains(song)) download(song, false);
+        }
+    }
+
+    /** Looks a typed title up, saves the text and starts it. */
+    public static void search(String title) {
+        String song = Fetch.fileName(title);
+        if (song.isEmpty()) return;
+        if (hasText(song)) play(song);
+        else download(song, true);
+    }
+
+    private static void download(String song, boolean thenPlay) {
+        SEARCHED.add(song);
+        if (!SEARCHING.add(song)) return;
+        if (thenPlay) Notifications.info(song, "ищу текст…");
+        Thread thread = new Thread(() -> {
+            String found = null;
+            boolean failed = false;
+            try {
+                found = Fetch.find(song);
+                if (found != null) Files.writeString(folder().resolve(song + ".lrc"), found, StandardCharsets.UTF_8);
+            } catch (IOException | RuntimeException ex) {
+                failed = true;
+                System.err.println("[Aurora] lyrics search failed: " + ex);
+            } catch (InterruptedException ex) {
+                failed = true;
+            }
+            boolean ok = found != null && !failed, error = failed;
+            MinecraftClient.getInstance().execute(() -> {
+                SEARCHING.remove(song);
+                if (ok) {
+                    if (thenPlay) play(song);
+                    else Notifications.info(song, "текст найден");
+                    return;
+                }
+                // A network error may be tried again.
+                if (error) SEARCHED.remove(song);
+                Notifications.info(song, error ? "нет связи с lrclib" : "текст не найден");
+            });
+        }, "aurora-lyrics");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     /** The song being played, or null. */
@@ -75,6 +153,11 @@ public final class Lyrics {
 
     public static void play(String song) {
         stop();
+        if (!hasText(song)) {
+            last = song;
+            download(song, true);
+            return;
+        }
         try {
             lines = Lrc.parse(Files.readAllLines(folder().resolve(song + ".lrc"), StandardCharsets.UTF_8));
         } catch (IOException ex) {
@@ -88,7 +171,8 @@ public final class Lyrics {
         Modules.LYRICS.enabled = true;
         current = last = song;
         started = System.currentTimeMillis();
-        if (!hasAudio(song)) {
+        Path file = sound(song);
+        if (file == null) {
             Notifications.info(song, "только текст");
             return;
         }
@@ -97,8 +181,8 @@ public final class Lyrics {
         Thread thread = new Thread(() -> {
             Audio.Pcm pcm = null;
             try {
-                pcm = Audio.decode(folder().resolve(song + ".ogg"));
-            } catch (IOException | OutOfMemoryError ex) {
+                pcm = Audio.decode(file);
+            } catch (IOException | RuntimeException | OutOfMemoryError ex) {
                 System.err.println("[Aurora] cannot decode " + song + ": " + ex);
             }
             Audio.Pcm decoded = pcm;
@@ -110,7 +194,7 @@ public final class Lyrics {
                 loading = false;
                 started = System.currentTimeMillis();
                 if (decoded == null) {
-                    Notifications.info(song, "нужен ogg (Vorbis)");
+                    Notifications.info(song, "звук не читается");
                     return;
                 }
                 audio = Audio.play(decoded, Modules.LYRICS.volume.value / 100f);
