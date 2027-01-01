@@ -113,10 +113,9 @@ public final class Lyrics {
                     Notifications.info(song, "нужен ogg (Vorbis)");
                     return;
                 }
-                Audio.play(decoded, Modules.LYRICS.volume.value / 100f);
+                audio = Audio.play(decoded, Modules.LYRICS.volume.value / 100f);
                 decoded.free();
-                audio = true;
-                Notifications.info(song, "играет");
+                Notifications.info(song, audio ? "играет" : "нет звука, только текст");
             });
         }, "aurora-ogg");
         thread.setDaemon(true);
