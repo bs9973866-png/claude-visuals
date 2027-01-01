@@ -44,7 +44,7 @@ final class Audio {
         stop();
         try {
             AL10.alGetError();
-        } catch (RuntimeException ex) {
+        } catch (RuntimeException | LinkageError ex) {
             // The game itself could not open a sound device.
             return false;
         }
