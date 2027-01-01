@@ -23,7 +23,7 @@ public class SmokeTest implements FabricClientGameTest {
             var server = world.getServer();
             server.runCommand("time set 13000");
             server.runCommand("item replace entity @a weapon.mainhand with minecraft:diamond_sword");
-            server.runCommand("execute at @p run tp @p ~ ~ ~ 0 12");
+            server.runCommand("execute at @p run tp @p ~ ~ ~ 0 24");
             server.runCommand("execute at @p run summon minecraft:pig ~ ~ ~2.6 {NoAI:1b,Silent:1b}");
             context.runOnClient(client -> {
                 for (Module m : Modules.ALL) {
