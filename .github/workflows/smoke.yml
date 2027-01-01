@@ -30,6 +30,9 @@ jobs:
           lines = open('build.log').read().splitlines()
           keep = [l for i, l in enumerate(lines) if any('error' in x for x in lines[max(0, i - 3):i + 1]) or 'went wrong' in l or l.startswith('>')]
           tail = [l for l in lines if 'ALSA' not in l and 'BENCH' in l or 'Crash' in l or 'Caused by' in l or 'Test' in l and 'Exception' in l or '.claude.' in l]
+          import glob
+          for f in glob.glob('build/run/**/crash-reports/*.txt', recursive=True):
+              tail = open(f, errors='replace').read().splitlines()[:45] + tail
           text = '\n'.join(tail[:60] + ['--- tail'] + [l[:200] for l in lines if 'ALSA' not in l][-70:])[:30000]
           for i in range(0, len(text), 3600):
               print('::error title=log%02d::' % (i // 3600) + text[i:i + 3600].replace('%', '%25').replace('\n', '%0A'))
