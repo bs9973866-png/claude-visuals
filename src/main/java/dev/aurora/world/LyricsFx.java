@@ -47,12 +47,14 @@ final class LyricsFx {
         shown = -1;
     }
 
+    /** Ahead of where the player looks, alternating left and right. */
     private static Vec3d place(MinecraftClient mc, int side) {
         double yaw = Math.toRadians(mc.player.getYaw());
-        Vec3d forward = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
-        Vec3d right = new Vec3d(-forward.z, 0, forward.x);
-        Vec3d eye = mc.player.getEyePos();
-        return eye.add(forward.multiply(7)).add(right.multiply(side * 1.6)).add(0, side > 0 ? 0.8 : 0.1, 0);
+        double pitch = Math.toRadians(Math.max(-35, Math.min(35, mc.player.getPitch())));
+        Vec3d forward = new Vec3d(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+        Vec3d right = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw));
+        return mc.player.getEyePos().add(forward.multiply(7)).add(right.multiply(side * 1.6))
+                .add(0, side > 0 ? 1.4 : 0.7, 0);
     }
 
     private static void update(MinecraftClient mc, float dt) {
@@ -145,7 +147,7 @@ final class LyricsFx {
                         int rgb = (newest ? Theme.accent() : 0xFFFFFF) & 0xFFFFFF;
                         float rise = (1 - t) * (1 - t) * 22;
                         var matrix = matrices.peek().getPositionMatrix();
-                        font.draw(word, x, y + rise, (a << 24) | rgb, true, matrices.peek().getPositionMatrix(),
+                        font.draw(word, x, y + rise, (a << 24) | rgb, false, matrices.peek().getPositionMatrix(),
                                 context.consumers(), TextRenderer.TextLayerType.SEE_THROUGH, 0, 0xF000F0);
                     }
                     x += font.getWidth(word) + space;
