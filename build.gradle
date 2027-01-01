@@ -3,8 +3,8 @@ plugins {
 }
 
 version = project.mod_version
-group = 'dev.cinder'
-base { archivesName = 'cinder' }
+group = 'dev.aurora'
+base { archivesName = 'aurora' }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"

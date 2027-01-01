@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "id": "cinder",
+  "id": "aurora",
   "version": "${version}",
-  "name": "Cinder",
+  "name": "Aurora",
   "description": "PvP and visual client mod: ClickGUI, animated HUD, ambience and utilities.",
   "environment": "client",
-  "icon": "assets/cinder/icon.png",
+  "icon": "assets/aurora/icon.png",
   "entrypoints": {
     "client": [
-      "dev.cinder.CinderClient"
+      "dev.aurora.AuroraClient"
     ]
   },
   "mixins": [
-    "cinder.mixins.json"
+    "aurora.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.18.0",
@@ -21,6 +21,7 @@
     "fabric-api": "*"
   },
   "breaks": {
+    "cinder": "*",
     "claudevisuals": "*"
   }
 }

@@ -1,6 +1,6 @@
-<img src="assets/logo.png" width="128" alt="Cinder">
+<img src="assets/logo.png" width="128" alt="Aurora">
 
-# Cinder
+# Aurora
 
 PvP и визуальный клиентский мод для Minecraft **1.21.11 (Fabric)**.
 
