@@ -39,8 +39,15 @@ final class Audio {
         }
     }
 
-    static void play(Pcm pcm, float volume) {
+    /** Returns false when there is no sound device, so only the text runs. */
+    static boolean play(Pcm pcm, float volume) {
         stop();
+        try {
+            AL10.alGetError();
+        } catch (RuntimeException | LinkageError ex) {
+            // The game itself could not open a sound device.
+            return false;
+        }
         buffer = AL10.alGenBuffers();
         AL10.alBufferData(buffer, pcm.channels() == 1 ? AL10.AL_FORMAT_MONO16 : AL10.AL_FORMAT_STEREO16,
                 pcm.samples(), pcm.rate());
@@ -50,6 +57,11 @@ final class Audio {
         AL10.alSourcei(source, AL10.AL_BUFFER, buffer);
         volume(volume);
         AL10.alSourcePlay(source);
+        if (AL10.alGetError() != AL10.AL_NO_ERROR) {
+            stop();
+            return false;
+        }
+        return true;
     }
 
     static void volume(float volume) {
