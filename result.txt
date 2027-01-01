@@ -1,155 +1,238 @@
 
-=== net.minecraft.client.gl.SamplerCache
-Compiled from "SamplerCache.java"
-class m.client.gl.SamplerCache {
-  private final m.client.gl.GpuSampler[] samplers;
-  m.client.gl.SamplerCache();
-  void init();
-  m.client.gl.GpuSampler get(com.mojang.blaze3d.textures.AddressMode, com.mojang.blaze3d.textures.AddressMode, com.mojang.blaze3d.textures.FilterMode, com.mojang.blaze3d.textures.FilterMode, boolean);
-  m.client.gl.GpuSampler get(com.mojang.blaze3d.textures.FilterMode);
-  m.client.gl.GpuSampler get(com.mojang.blaze3d.textures.FilterMode, boolean);
-  m.client.gl.GpuSampler getRepeated(com.mojang.blaze3d.textures.FilterMode);
-  m.client.gl.GpuSampler getRepeated(com.mojang.blaze3d.textures.FilterMode, boolean);
-  void close();
-  static int toIndex(com.mojang.blaze3d.textures.AddressMode, com.mojang.blaze3d.textures.AddressMode, com.mojang.blaze3d.textures.FilterMode, com.mojang.blaze3d.textures.FilterMode, boolean);
+=== com.mojang.blaze3d.systems.CommandEncoder
+Compiled from "CommandEncoder.java"
+interface com.mojang.blaze3d.systems.CommandEncoder {
+  abstract com.mojang.blaze3d.systems.RenderPass createRenderPass(java.util.function.Supplier<java.lang.String>, com.mojang.blaze3d.textures.GpuTextureView, java.util.OptionalInt);
+  abstract com.mojang.blaze3d.systems.RenderPass createRenderPass(java.util.function.Supplier<java.lang.String>, com.mojang.blaze3d.textures.GpuTextureView, java.util.OptionalInt, com.mojang.blaze3d.textures.GpuTextureView, java.util.OptionalDouble);
+  abstract void clearColorTexture(com.mojang.blaze3d.textures.GpuTexture, int);
+  abstract void clearColorAndDepthTextures(com.mojang.blaze3d.textures.GpuTexture, int, com.mojang.blaze3d.textures.GpuTexture, double);
+  abstract void clearColorAndDepthTextures(com.mojang.blaze3d.textures.GpuTexture, int, com.mojang.blaze3d.textures.GpuTexture, double, int, int, int, int);
+  abstract void clearDepthTexture(com.mojang.blaze3d.textures.GpuTexture, double);
+  abstract void writeToBuffer(com.mojang.blaze3d.buffers.GpuBufferSlice, java.nio.ByteBuffer);
+  abstract com.mojang.blaze3d.buffers.GpuBuffer$MappedView mapBuffer(com.mojang.blaze3d.buffers.GpuBuffer, boolean, boolean);
+  abstract com.mojang.blaze3d.buffers.GpuBuffer$MappedView mapBuffer(com.mojang.blaze3d.buffers.GpuBufferSlice, boolean, boolean);
+  abstract void copyToBuffer(com.mojang.blaze3d.buffers.GpuBufferSlice, com.mojang.blaze3d.buffers.GpuBufferSlice);
+  abstract void writeToTexture(com.mojang.blaze3d.textures.GpuTexture, m.client.texture.NativeImage);
+  abstract void writeToTexture(com.mojang.blaze3d.textures.GpuTexture, m.client.texture.NativeImage, int, int, int, int, int, int, int, int);
+  abstract void writeToTexture(com.mojang.blaze3d.textures.GpuTexture, java.nio.ByteBuffer, m.client.texture.NativeImage$Format, int, int, int, int, int, int);
+  abstract void copyTextureToBuffer(com.mojang.blaze3d.textures.GpuTexture, com.mojang.blaze3d.buffers.GpuBuffer, long, java.lang.Runnable, int);
+  abstract void copyTextureToBuffer(com.mojang.blaze3d.textures.GpuTexture, com.mojang.blaze3d.buffers.GpuBuffer, long, java.lang.Runnable, int, int, int, int, int);
+  abstract void copyTextureToTexture(com.mojang.blaze3d.textures.GpuTexture, com.mojang.blaze3d.textures.GpuTexture, int, int, int, int, int, int, int);
+  abstract void presentTexture(com.mojang.blaze3d.textures.GpuTextureView);
+  abstract com.mojang.blaze3d.buffers.GpuFence createFence();
+  abstract com.mojang.blaze3d.systems.GpuQuery timerQueryBegin();
+  abstract void timerQueryEnd(com.mojang.blaze3d.systems.GpuQuery);
 }
 
-=== net.minecraft.client.gui.ScreenRect
-Compiled from "ScreenRect.java"
-final class m.client.gui.ScreenRect extends java.lang.Record {
-  private final m.client.gui.ScreenPos position;
-  private final int width;
-  private final int height;
-  private static final m.client.gui.ScreenRect EMPTY;
-  m.client.gui.ScreenRect(int, int, int, int);
-  m.client.gui.ScreenRect(m.client.gui.ScreenPos, int, int);
-  static m.client.gui.ScreenRect empty();
-  static m.client.gui.ScreenRect of(m.client.gui.navigation.NavigationAxis, int, int, int, int);
-  m.client.gui.ScreenRect add(m.client.gui.navigation.NavigationDirection);
-  int getLength(m.client.gui.navigation.NavigationAxis);
-  int getBoundingCoordinate(m.client.gui.navigation.NavigationDirection);
-  m.client.gui.ScreenRect getBorder(m.client.gui.navigation.NavigationDirection);
-  boolean overlaps(m.client.gui.ScreenRect);
-  boolean overlaps(m.client.gui.ScreenRect, m.client.gui.navigation.NavigationAxis);
-  int getCenter(m.client.gui.navigation.NavigationAxis);
-  m.client.gui.ScreenRect intersection(m.client.gui.ScreenRect);
-  boolean intersects(m.client.gui.ScreenRect);
-  boolean contains(m.client.gui.ScreenRect);
-  int getTop();
-  int getBottom();
-  int getLeft();
-  int getRight();
-  boolean contains(int, int);
-  m.client.gui.ScreenRect transform(org.joml.Matrix3x2fc);
-  m.client.gui.ScreenRect transformEachVertex(org.joml.Matrix3x2fc);
+=== com.mojang.blaze3d.systems.RenderPass
+Compiled from "RenderPass.java"
+interface com.mojang.blaze3d.systems.RenderPass extends java.lang.AutoCloseable {
+  abstract void pushDebugGroup(java.util.function.Supplier<java.lang.String>);
+  abstract void popDebugGroup();
+  abstract void setPipeline(com.mojang.blaze3d.pipeline.RenderPipeline);
+  abstract void bindTexture(java.lang.String, com.mojang.blaze3d.textures.GpuTextureView, m.client.gl.GpuSampler);
+  abstract void setUniform(java.lang.String, com.mojang.blaze3d.buffers.GpuBuffer);
+  abstract void setUniform(java.lang.String, com.mojang.blaze3d.buffers.GpuBufferSlice);
+  abstract void enableScissor(int, int, int, int);
+  abstract void disableScissor();
+  abstract void setVertexBuffer(int, com.mojang.blaze3d.buffers.GpuBuffer);
+  abstract void setIndexBuffer(com.mojang.blaze3d.buffers.GpuBuffer, com.mojang.blaze3d.vertex.VertexFormat$IndexType);
+  abstract void drawIndexed(int, int, int, int);
+  abstract <T> void drawMultipleIndexed(java.util.Collection<com.mojang.blaze3d.systems.RenderPass$RenderObject<T>>, com.mojang.blaze3d.buffers.GpuBuffer, com.mojang.blaze3d.vertex.VertexFormat$IndexType, java.util.Collection<java.lang.String>, T);
+  abstract void draw(int, int);
+  abstract void close();
+}
+
+=== com.mojang.blaze3d.systems.GpuDevice
+Compiled from "GpuDevice.java"
+interface com.mojang.blaze3d.systems.GpuDevice {
+  abstract com.mojang.blaze3d.systems.CommandEncoder createCommandEncoder();
+  abstract m.client.gl.GpuSampler createSampler(com.mojang.blaze3d.textures.AddressMode, com.mojang.blaze3d.textures.AddressMode, com.mojang.blaze3d.textures.FilterMode, com.mojang.blaze3d.textures.FilterMode, int, java.util.OptionalDouble);
+  abstract com.mojang.blaze3d.textures.GpuTexture createTexture(java.util.function.Supplier<java.lang.String>, int, com.mojang.blaze3d.textures.TextureFormat, int, int, int, int);
+  abstract com.mojang.blaze3d.textures.GpuTexture createTexture(java.lang.String, int, com.mojang.blaze3d.textures.TextureFormat, int, int, int, int);
+  abstract com.mojang.blaze3d.textures.GpuTextureView createTextureView(com.mojang.blaze3d.textures.GpuTexture);
+  abstract com.mojang.blaze3d.textures.GpuTextureView createTextureView(com.mojang.blaze3d.textures.GpuTexture, int, int);
+  abstract com.mojang.blaze3d.buffers.GpuBuffer createBuffer(java.util.function.Supplier<java.lang.String>, int, long);
+  abstract com.mojang.blaze3d.buffers.GpuBuffer createBuffer(java.util.function.Supplier<java.lang.String>, int, java.nio.ByteBuffer);
+  abstract java.lang.String getImplementationInformation();
+  abstract java.util.List<java.lang.String> getLastDebugMessages();
+  abstract boolean isDebuggingEnabled();
+  abstract java.lang.String getVendor();
+  abstract java.lang.String getBackendName();
+  abstract java.lang.String getVersion();
+  abstract java.lang.String getRenderer();
+  abstract int getMaxTextureSize();
+  abstract int getUniformOffsetAlignment();
+  default com.mojang.blaze3d.pipeline.CompiledRenderPipeline precompilePipeline(com.mojang.blaze3d.pipeline.RenderPipeline);
+  abstract com.mojang.blaze3d.pipeline.CompiledRenderPipeline precompilePipeline(com.mojang.blaze3d.pipeline.RenderPipeline, m.client.gl.ShaderSourceGetter);
+  abstract void clearPipelineCache();
+  abstract java.util.List<java.lang.String> getEnabledExtensions();
+  abstract int getMaxSupportedAnisotropy();
+  abstract void close();
+}
+
+=== com.mojang.blaze3d.pipeline.RenderPipeline$Builder
+Compiled from "RenderPipeline.java"
+class com.mojang.blaze3d.pipeline.RenderPipeline$Builder implements net.fabricmc.fabric.api.client.rendering.v1.FabricRenderPipeline$Builder {
+  private static int nextPipelineSortKey;
+  private java.util.Optional<m.util.Identifier> location;
+  private java.util.Optional<m.util.Identifier> fragmentShader;
+  private java.util.Optional<m.util.Identifier> vertexShader;
+  private java.util.Optional<m.client.gl.Defines$Builder> definesBuilder;
+  private java.util.Optional<java.util.List<java.lang.String>> samplers;
+  private java.util.Optional<java.util.List<com.mojang.blaze3d.pipeline.RenderPipeline$UniformDescription>> uniforms;
+  private java.util.Optional<com.mojang.blaze3d.platform.DepthTestFunction> depthTestFunction;
+  private java.util.Optional<com.mojang.blaze3d.platform.PolygonMode> polygonMode;
+  private java.util.Optional<java.lang.Boolean> cull;
+  private java.util.Optional<java.lang.Boolean> writeColor;
+  private java.util.Optional<java.lang.Boolean> writeAlpha;
+  private java.util.Optional<java.lang.Boolean> writeDepth;
+  private java.util.Optional<com.mojang.blaze3d.platform.LogicOp> colorLogic;
+  private java.util.Optional<com.mojang.blaze3d.pipeline.BlendFunction> blendFunction;
+  private java.util.Optional<com.mojang.blaze3d.vertex.VertexFormat> vertexFormat;
+  private java.util.Optional<com.mojang.blaze3d.vertex.VertexFormat$DrawMode> vertexFormatMode;
+  private float depthBiasScaleFactor;
+  private float depthBiasConstant;
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder();
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withLocation(java.lang.String);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withLocation(m.util.Identifier);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withFragmentShader(java.lang.String);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withFragmentShader(m.util.Identifier);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withVertexShader(java.lang.String);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withVertexShader(m.util.Identifier);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withShaderDefine(java.lang.String);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withShaderDefine(java.lang.String, int);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withShaderDefine(java.lang.String, float);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withSampler(java.lang.String);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withUniform(java.lang.String, m.client.gl.UniformType);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withUniform(java.lang.String, m.client.gl.UniformType, com.mojang.blaze3d.textures.TextureFormat);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withDepthTestFunction(com.mojang.blaze3d.platform.DepthTestFunction);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withPolygonMode(com.mojang.blaze3d.platform.PolygonMode);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withCull(boolean);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withBlend(com.mojang.blaze3d.pipeline.BlendFunction);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withoutBlend();
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withColorWrite(boolean);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withColorWrite(boolean, boolean);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withDepthWrite(boolean);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withColorLogic(com.mojang.blaze3d.platform.LogicOp);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withVertexFormat(com.mojang.blaze3d.vertex.VertexFormat, com.mojang.blaze3d.vertex.VertexFormat$DrawMode);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Builder withDepthBias(float, float);
+  void withSnippet(com.mojang.blaze3d.pipeline.RenderPipeline$Snippet);
+  com.mojang.blaze3d.pipeline.RenderPipeline$Snippet buildSnippet();
+  com.mojang.blaze3d.pipeline.RenderPipeline build();
+  private void lambda$withSnippet$1(java.util.List);
+  private void lambda$withSnippet$0(java.util.List);
+}
+
+=== com.mojang.blaze3d.pipeline.BlendFunction
+Compiled from "BlendFunction.java"
+final class com.mojang.blaze3d.pipeline.BlendFunction extends java.lang.Record {
+  private final com.mojang.blaze3d.platform.SourceFactor sourceColor;
+  private final com.mojang.blaze3d.platform.DestFactor destColor;
+  private final com.mojang.blaze3d.platform.SourceFactor sourceAlpha;
+  private final com.mojang.blaze3d.platform.DestFactor destAlpha;
+  static final com.mojang.blaze3d.pipeline.BlendFunction LIGHTNING;
+  static final com.mojang.blaze3d.pipeline.BlendFunction GLINT;
+  static final com.mojang.blaze3d.pipeline.BlendFunction OVERLAY;
+  static final com.mojang.blaze3d.pipeline.BlendFunction TRANSLUCENT;
+  static final com.mojang.blaze3d.pipeline.BlendFunction TRANSLUCENT_PREMULTIPLIED_ALPHA;
+  static final com.mojang.blaze3d.pipeline.BlendFunction ADDITIVE;
+  static final com.mojang.blaze3d.pipeline.BlendFunction ENTITY_OUTLINE_BLIT;
+  static final com.mojang.blaze3d.pipeline.BlendFunction INVERT;
+  com.mojang.blaze3d.pipeline.BlendFunction(com.mojang.blaze3d.platform.SourceFactor, com.mojang.blaze3d.platform.DestFactor);
+  com.mojang.blaze3d.pipeline.BlendFunction(com.mojang.blaze3d.platform.SourceFactor, com.mojang.blaze3d.platform.DestFactor, com.mojang.blaze3d.platform.SourceFactor, com.mojang.blaze3d.platform.DestFactor);
   final java.lang.String toString();
   final int hashCode();
   final boolean equals(java.lang.Object);
-  m.client.gui.ScreenPos position();
-  int width();
-  int height();
+  com.mojang.blaze3d.platform.SourceFactor sourceColor();
+  com.mojang.blaze3d.platform.DestFactor destColor();
+  com.mojang.blaze3d.platform.SourceFactor sourceAlpha();
+  com.mojang.blaze3d.platform.DestFactor destAlpha();
   static {};
 }
 
-=== net.minecraft.client.gui.render.state.GuiElementRenderState
-Compiled from "GuiElementRenderState.java"
-interface m.client.gui.render.state.GuiElementRenderState {
-  abstract m.client.gui.ScreenRect bounds();
+=== net.minecraft.client.render.RenderLayer
+Compiled from "RenderLayer.java"
+class m.client.render.RenderLayer {
+  private static final int field_64012;
+  static final int field_64008;
+  static final int field_64009;
+  static final int field_64010;
+  private final m.client.render.RenderSetup renderSetup;
+  private final java.util.Optional<m.client.render.RenderLayer> affectedOutline;
+  protected final java.lang.String name;
+  private m.client.render.RenderLayer(java.lang.String, m.client.render.RenderSetup);
+  static m.client.render.RenderLayer of(java.lang.String, m.client.render.RenderSetup);
+  java.lang.String toString();
+  void draw(m.client.render.BuiltBuffer);
+  int getExpectedBufferSize();
+  com.mojang.blaze3d.vertex.VertexFormat getVertexFormat();
+  com.mojang.blaze3d.vertex.VertexFormat$DrawMode getDrawMode();
+  java.util.Optional<m.client.render.RenderLayer> getAffectedOutline();
+  boolean isOutline();
+  com.mojang.blaze3d.pipeline.RenderPipeline getRenderPipeline();
+  boolean hasCrumbling();
+  boolean areVerticesNotShared();
+  boolean isTranslucent();
+  private java.lang.String method_75941();
+  private static m.client.render.RenderLayer method_75939(m.client.render.RenderSetup, m.client.render.RenderSetup$TextureSpec);
 }
 
-=== GameRenderer.render calls
-4: invokevirtual #985                // Method net/minecraft/client/MinecraftClient.isWindowFocused:()Z
-30: invokevirtual #991                // Method net/minecraft/client/option/GameOptions.getTouchscreen:()Lnet/minecraft/client/option/SimpleOption;
-33: invokevirtual #674                // Method net/minecraft/client/option/SimpleOption.getValue:()Ljava/lang/Object;
-39: invokevirtual #879                // Method java/lang/Boolean.booleanValue:()Z
-52: invokevirtual #1000               // Method net/minecraft/client/Mouse.wasRightButtonClicked:()Z
-59: invokestatic  #159                // Method net/minecraft/util/Util.getMeasuringTimeMs:()J
-68: invokestatic  #159                // Method net/minecraft/util/Util.getMeasuringTimeMs:()J
-88: invokevirtual #1005               // Method net/minecraft/client/MinecraftClient.openGameMenu:(Z)V
-102: invokestatic  #589                // Method net/minecraft/util/profiler/Profilers.get:()Lnet/minecraft/util/profiler/Profiler;
-110: invokeinterface #596,  2          // InterfaceMethod net/minecraft/util/profiler/Profiler.push:(Ljava/lang/String;)V
-117: invokevirtual #1013               // Method updateCamera:(Lnet/minecraft/client/render/RenderTickCounter;)V
-121: invokeinterface #608,  1          // InterfaceMethod net/minecraft/util/profiler/Profiler.pop:()V
-134: invokevirtual #931                // Method net/minecraft/client/MinecraftClient.getWindow:()Lnet/minecraft/client/util/Window;
-137: invokevirtual #936                // Method net/minecraft/client/util/Window.getFramebufferWidth:()I
-144: invokevirtual #931                // Method net/minecraft/client/MinecraftClient.getWindow:()Lnet/minecraft/client/util/Window;
-147: invokevirtual #939                // Method net/minecraft/client/util/Window.getFramebufferHeight:()I
-157: invokevirtual #1016               // Method net/minecraft/client/option/GameOptions.getGlintStrength:()Lnet/minecraft/client/option/SimpleOption;
-160: invokevirtual #674                // Method net/minecraft/client/option/SimpleOption.getValue:()Ljava/lang/Object;
-166: invokevirtual #800                // Method java/lang/Double.doubleValue:()D
-190: invokevirtual #1021               // Method net/minecraft/client/world/ClientWorld.getTime:()J
-201: invokevirtual #1024               // Method net/minecraft/client/option/GameOptions.getMenuBackgroundBlurrinessValue:()I
-215: invokevirtual #1027               // Method net/minecraft/client/option/GameOptions.getTextureFiltering:()Lnet/minecraft/client/option/SimpleOption;
-218: invokevirtual #674                // Method net/minecraft/client/option/SimpleOption.getValue:()Ljava/lang/Object;
-232: invokevirtual #1037               // Method net/minecraft/client/gl/GlobalSettings.set:(IIDJLnet/minecraft/client/render/RenderTickCounter;ILnet/minecraft/client/render/Camera;Z)V
-239: invokevirtual #1040               // Method net/minecraft/client/MinecraftClient.isFinishedLoading:()Z
-255: invokevirtual #931                // Method net/minecraft/client/MinecraftClient.getWindow:()Lnet/minecraft/client/util/Window;
-258: invokevirtual #1044               // Method net/minecraft/client/Mouse.getScaledX:(Lnet/minecraft/client/util/Window;)D
-275: invokevirtual #931                // Method net/minecraft/client/MinecraftClient.getWindow:()Lnet/minecraft/client/util/Window;
-278: invokevirtual #1047               // Method net/minecraft/client/Mouse.getScaledY:(Lnet/minecraft/client/util/Window;)D
-307: invokeinterface #596,  2          // InterfaceMethod net/minecraft/util/profiler/Profiler.push:(Ljava/lang/String;)V
-314: invokevirtual #1051               // Method renderWorld:(Lnet/minecraft/client/render/RenderTickCounter;)V
-318: invokevirtual #1054               // Method updateWorldIcon:()V
-328: invokevirtual #1057               // Method net/minecraft/client/render/WorldRenderer.drawEntityOutlinesFramebuffer:()V
-349: invokevirtual #421                // Method net/minecraft/client/MinecraftClient.getShaderLoader:()Lnet/minecraft/client/gl/ShaderLoader;
-359: invokevirtual #435                // Method net/minecraft/client/gl/ShaderLoader.loadPostEffect:(Lnet/minecraft/util/Identifier;Ljava/util/Set;)Lnet/minecraft/client/gl/PostEffectProcessor;
-375: invokevirtual #439                // Method net/minecraft/client/MinecraftClient.getFramebuffer:()Lnet/minecraft/client/gl/Framebuffer;
-382: invokevirtual #445                // Method net/minecraft/client/gl/PostEffectProcessor.render:(Lnet/minecraft/client/gl/Framebuffer;Lnet/minecraft/client/util/ObjectAllocator;)V
-386: invokeinterface #608,  1          // InterfaceMethod net/minecraft/util/profiler/Profiler.pop:()V
-395: invokevirtual #1060               // Method net/minecraft/client/render/fog/FogRenderer.rotate:()V
-402: invokevirtual #439                // Method net/minecraft/client/MinecraftClient.getFramebuffer:()Lnet/minecraft/client/gl/Framebuffer;
-407: invokestatic  #456                // Method com/mojang/blaze3d/systems/RenderSystem.getDevice:()Lcom/mojang/blaze3d/systems/GpuDevice;
-410: invokeinterface #1064,  1         // InterfaceMethod com/mojang/blaze3d/systems/GpuDevice.createCommandEncoder:()Lcom/mojang/blaze3d/systems/CommandEncoder;
-417: invokevirtual #1070               // Method net/minecraft/client/gl/Framebuffer.getDepthAttachment:()Lcom/mojang/blaze3d/textures/GpuTexture;
-421: invokeinterface #1076,  4         // InterfaceMethod com/mojang/blaze3d/systems/CommandEncoder.clearDepthTexture:(Lcom/mojang/blaze3d/textures/GpuTexture;D)V
-433: invokevirtual #1080               // Method getDiffuseLighting:()Lnet/minecraft/client/render/DiffuseLighting;
-439: invokevirtual #1088               // Method net/minecraft/client/render/DiffuseLighting.setShaderLights:(Lnet/minecraft/client/render/DiffuseLighting$Type;)V
-446: invokevirtual #1089               // Method net/minecraft/client/gui/render/state/GuiRenderState.clear:()V
-453: invokeinterface #596,  2          // InterfaceMethod net/minecraft/util/profiler/Profiler.push:(Ljava/lang/String;)V
-474: invokespecial #1096               // Method net/minecraft/client/gui/DrawContext."<init>":(Lnet/minecraft/client/MinecraftClient;Lnet/minecraft/client/gui/render/state/GuiRenderState;II)V
-508: invokevirtual #1099               // Method net/minecraft/client/gui/hud/InGameHud.render:(Lnet/minecraft/client/gui/DrawContext;Lnet/minecraft/client/render/RenderTickCounter;)V
-515: invokevirtual #1103               // Method net/minecraft/client/MinecraftClient.getOverlay:()Lnet/minecraft/client/gui/screen/Overlay;
-525: invokevirtual #1103               // Method net/minecraft/client/MinecraftClient.getOverlay:()Lnet/minecraft/client/gui/screen/Overlay;
-535: invokeinterface #1106,  1         // InterfaceMethod net/minecraft/client/render/RenderTickCounter.getDynamicDeltaTicks:()F
-540: invokevirtual #1111               // Method net/minecraft/client/gui/screen/Overlay.render:(Lnet/minecraft/client/gui/DrawContext;IIF)V
-553: invokestatic  #1118               // Method net/minecraft/util/crash/CrashReport.create:(Ljava/lang/Throwable;Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReport;
-563: invokevirtual #1124               // Method net/minecraft/util/crash/CrashReport.addElement:(Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReportSection;
-574: invokedynamic #1137,  0           // InvokeDynamic #2:call:(Lnet/minecraft/client/render/GameRenderer;)Lnet/minecraft/util/crash/CrashCallable;
-579: invokevirtual #1143               // Method net/minecraft/util/crash/CrashReportSection.add:(Ljava/lang/String;Lnet/minecraft/util/crash/CrashCallable;)Lnet/minecraft/util/crash/CrashReportSection;
-589: invokespecial #1148               // Method net/minecraft/util/crash/CrashException."<init>":(Lnet/minecraft/util/crash/CrashReport;)V
-622: invokeinterface #1106,  1         // InterfaceMethod net/minecraft/client/render/RenderTickCounter.getDynamicDeltaTicks:()F
-627: invokevirtual #1157               // Method net/minecraft/client/gui/screen/Screen.renderWithTooltip:(Lnet/minecraft/client/gui/DrawContext;IIF)V
-640: invokestatic  #1118               // Method net/minecraft/util/crash/CrashReport.create:(Ljava/lang/Throwable;Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReport;
-650: invokevirtual #1124               // Method net/minecraft/util/crash/CrashReport.addElement:(Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReportSection;
-661: invokedynamic #1168,  0           // InvokeDynamic #3:call:(Lnet/minecraft/client/render/GameRenderer;)Lnet/minecraft/util/crash/CrashCallable;
-666: invokevirtual #1143               // Method net/minecraft/util/crash/CrashReportSection.add:(Ljava/lang/String;Lnet/minecraft/util/crash/CrashCallable;)Lnet/minecraft/util/crash/CrashReportSection;
-683: invokevirtual #931                // Method net/minecraft/client/MinecraftClient.getWindow:()Lnet/minecraft/client/util/Window;
-686: invokevirtual #1172               // Method net/minecraft/client/Mouse.addCrashReportSection:(Lnet/minecraft/util/crash/CrashReportSection;Lnet/minecraft/client/util/Window;)V
-695: invokespecial #1148               // Method net/minecraft/util/crash/CrashException."<init>":(Lnet/minecraft/util/crash/CrashReport;)V
-721: invokevirtual #1181               // Method net/minecraft/client/Mouse.drawScaledPos:(Lnet/minecraft/client/font/TextRenderer;Lnet/minecraft/client/gui/DrawContext;)V
-741: invokevirtual #1184               // Method net/minecraft/client/gui/screen/Screen.updateNarrator:()V
-754: invokestatic  #1118               // Method net/minecraft/util/crash/CrashReport.create:(Ljava/lang/Throwable;Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReport;
-764: invokevirtual #1124               // Method net/minecraft/util/crash/CrashReport.addElement:(Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReportSection;
-775: invokedynamic #1193,  0           // InvokeDynamic #4:call:(Lnet/minecraft/client/render/GameRenderer;)Lnet/minecraft/util/crash/CrashCallable;
-780: invokevirtual #1143               // Method net/minecraft/util/crash/CrashReportSection.add:(Ljava/lang/String;Lnet/minecraft/util/crash/CrashCallable;)Lnet/minecraft/util/crash/CrashReportSection;
-790: invokespecial #1148               // Method net/minecraft/util/crash/CrashException."<init>":(Lnet/minecraft/util/crash/CrashReport;)V
-823: invokevirtual #1196               // Method net/minecraft/client/gui/hud/InGameHud.renderAutosaveIndicator:(Lnet/minecraft/client/gui/DrawContext;Lnet/minecraft/client/render/RenderTickCounter;)V
-835: invokeinterface #1202,  2         // InterfaceMethod net/minecraft/util/profiler/Profiler.scoped:(Ljava/lang/String;)Lnet/minecraft/util/profiler/ScopedProfiler;
-846: invokevirtual #1206               // Method net/minecraft/client/MinecraftClient.getToastManager:()Lnet/minecraft/client/toast/ToastManager;
-851: invokevirtual #1211               // Method net/minecraft/client/toast/ToastManager.draw:(Lnet/minecraft/client/gui/DrawContext;)V
-861: invokevirtual #1214               // Method net/minecraft/util/profiler/ScopedProfiler.close:()V
-876: invokevirtual #1214               // Method net/minecraft/util/profiler/ScopedProfiler.close:()V
-888: invokevirtual #1218               // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
-916: invokevirtual #1223               // Method net/minecraft/client/gui/hud/InGameHud.renderDebugHud:(Lnet/minecraft/client/gui/DrawContext;)V
-926: invokevirtual #1226               // Method net/minecraft/client/gui/hud/InGameHud.renderDeferredSubtitles:()V
-936: invokevirtual #1232               // Method renderActiveTextAreas:()V
-943: invokeinterface #1237,  2         // InterfaceMethod net/minecraft/util/profiler/Profiler.swap:(Ljava/lang/String;)V
-959: invokevirtual #1245               // Method net/minecraft/client/render/fog/FogRenderer.getFogBuffer:(Lnet/minecraft/client/render/fog/FogRenderer$FogType;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;
-962: invokevirtual #1248               // Method net/minecraft/client/gui/render/GuiRenderer.render:(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V
-969: invokevirtual #1251               // Method net/minecraft/client/gui/render/GuiRenderer.incrementFrame:()V
-973: invokeinterface #608,  1          // InterfaceMethod net/minecraft/util/profiler/Profiler.pop:()V
-984: invokevirtual #931                // Method net/minecraft/client/MinecraftClient.getWindow:()Lnet/minecraft/client/util/Window;
-987: invokevirtual #1255               // Method net/minecraft/client/gui/DrawContext.applyCursorTo:(Lnet/minecraft/client/util/Window;)V
-994: invokevirtual #1258               // Method net/minecraft/client/render/command/OrderedRenderCommandQueueImpl.onNextFrame:()V
-1001: invokevirtual #1261               // Method net/minecraft/client/render/command/RenderDispatcher.endLayeredCustoms:()V
-1008: invokevirtual #1264               // Method net/minecraft/client/util/Pool.decrementLifespan:()V
+=== net.minecraft.client.render.RenderSetup
+Compiled from "RenderSetup.java"
+final class m.client.render.RenderSetup {
+  final com.mojang.blaze3d.pipeline.RenderPipeline pipeline;
+  final java.util.Map<java.lang.String, m.client.render.RenderSetup$TextureSpec> textures;
+  final m.client.render.TextureTransform textureTransform;
+  final m.client.render.OutputTarget outputTarget;
+  final m.client.render.RenderSetup$OutlineMode outlineMode;
+  final boolean useLightmap;
+  final boolean useOverlay;
+  final boolean hasCrumbling;
+  final boolean translucent;
+  final int expectedBufferSize;
+  final m.client.render.LayeringTransform layeringTransform;
+  m.client.render.RenderSetup(com.mojang.blaze3d.pipeline.RenderPipeline, java.util.Map<java.lang.String, m.client.render.RenderSetup$TextureSpec>, boolean, boolean, m.client.render.LayeringTransform, m.client.render.OutputTarget, m.client.render.TextureTransform, m.client.render.RenderSetup$OutlineMode, boolean, boolean, int);
+  java.lang.String toString();
+  static m.client.render.RenderSetup$Builder builder(com.mojang.blaze3d.pipeline.RenderPipeline);
+  java.util.Map<java.lang.String, m.client.render.RenderSetup$Texture> resolveTextures();
+}
+
+=== net.minecraft.client.render.RenderSetup$Builder
+Compiled from "RenderSetup.java"
+class m.client.render.RenderSetup$Builder {
+  private final com.mojang.blaze3d.pipeline.RenderPipeline pipeline;
+  private boolean useLightmap;
+  private boolean useOverlay;
+  private m.client.render.LayeringTransform layeringTransform;
+  private m.client.render.OutputTarget outputTarget;
+  private m.client.render.TextureTransform textureTransform;
+  private boolean hasCrumbling;
+  private boolean translucent;
+  private int expectedBufferSize;
+  private m.client.render.RenderSetup$OutlineMode outlineMode;
+  private final java.util.Map<java.lang.String, m.client.render.RenderSetup$TextureSpec> textures;
+  m.client.render.RenderSetup$Builder(com.mojang.blaze3d.pipeline.RenderPipeline);
+  m.client.render.RenderSetup$Builder texture(java.lang.String, m.util.Identifier);
+  m.client.render.RenderSetup$Builder texture(java.lang.String, m.util.Identifier, java.util.function.Supplier<m.client.gl.GpuSampler>);
+  m.client.render.RenderSetup$Builder useLightmap();
+  m.client.render.RenderSetup$Builder useOverlay();
+  m.client.render.RenderSetup$Builder crumbling();
+  m.client.render.RenderSetup$Builder translucent();
+  m.client.render.RenderSetup$Builder expectedBufferSize(int);
+  m.client.render.RenderSetup$Builder layeringTransform(m.client.render.LayeringTransform);
+  m.client.render.RenderSetup$Builder outputTarget(m.client.render.OutputTarget);
+  m.client.render.RenderSetup$Builder textureTransform(m.client.render.TextureTransform);
+  m.client.render.RenderSetup$Builder outlineMode(m.client.render.RenderSetup$OutlineMode);
+  m.client.render.RenderSetup build();
+  private static m.client.gl.GpuSampler method_76561(java.util.function.Supplier);
+  private static m.client.gl.GpuSampler method_76562();
+}
+
+=== TextRenderer
+  public void draw(java.lang.String, float, float, int, boolean, org.joml.Matrix4f, m.client.render.VertexConsumerProvider, m.client.font.TextRenderer$TextLayerType, int, int);
+  public void draw(m.text.Text, float, float, int, boolean, org.joml.Matrix4f, m.client.render.VertexConsumerProvider, m.client.font.TextRenderer$TextLayerType, int, int);
+  public void draw(m.text.OrderedText, float, float, int, boolean, org.joml.Matrix4f, m.client.render.VertexConsumerProvider, m.client.font.TextRenderer$TextLayerType, int, int);
+  public void drawWithOutline(m.text.OrderedText, float, float, int, int, org.joml.Matrix4f, m.client.render.VertexConsumerProvider, int);
+  public m.client.font.TextRenderer$GlyphDrawable prepare(java.lang.String, float, float, int, boolean, int);
+  public m.client.font.TextRenderer$GlyphDrawable prepare(m.text.OrderedText, float, float, int, boolean, boolean, int);
