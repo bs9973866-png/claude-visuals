@@ -21,7 +21,7 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          export CINDER_ALL=1
+          export AURORA_ALL=1
           xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest 2>&1 | tee build.log
       - name: Show errors
         if: failure()
@@ -36,11 +36,13 @@ jobs:
           PY
       - run: pip install pillow
         if: always()
-      - run: python3 shots.py theme
+      - run: python3 shots.py menu
         if: always()
-      - run: python3 shots.py back
+      - run: python3 shots.py world
         if: always()
-      - run: python3 shots.py front
+      - run: python3 shots.py toast
+        if: always()
+      - run: python3 shots.py gui
         if: always()
       - name: Game log problems
         if: always()
@@ -49,7 +51,7 @@ jobs:
           import glob
           bad = []
           for f in glob.glob('**/logs/latest.log', recursive=True):
-              bad += [l for l in open(f, errors='replace').read().splitlines() if 'BENCH' in l or 'cinder' in l.lower() or '/ERROR' in l or 'Exception' in l]
+              bad += [l for l in open(f, errors='replace').read().splitlines() if 'BENCH' in l or 'aurora' in l.lower() or '/ERROR' in l or 'Exception' in l]
           bad.sort(key=lambda l: 'BENCH' not in l)
           text = '\n'.join(bad)[:7000]
           for i in range(0, len(text), 3600):

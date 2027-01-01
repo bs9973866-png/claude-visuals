@@ -1,0 +1,22 @@
+{
+  "click": {
+    "sounds": [
+      "aurora:click"
+    ]
+  },
+  "bell": {
+    "sounds": [
+      "aurora:bell"
+    ]
+  },
+  "pop": {
+    "sounds": [
+      "aurora:pop"
+    ]
+  },
+  "kill": {
+    "sounds": [
+      "aurora:kill"
+    ]
+  }
+}
