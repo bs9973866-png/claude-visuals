@@ -86,7 +86,7 @@ public final class MainMenuScreen extends BaseScreen {
             if (over && leftClicked && t > 0.8f) clicked = i;
         }
         g.alpha = t;
-        g.text("Aurora 2.0.0", 14 * k, 20 * k, 12 * k, false, 0x90FFFFFF);
+        g.text("Aurora 2.1.0", 14 * k, 20 * k, 12 * k, false, 0x90FFFFFF);
 
         switch (clicked) {
             case 0 -> client.setScreen(new SelectWorldScreen(this));

@@ -76,6 +76,27 @@ public class SmokeTest implements FabricClientGameTest {
             context.waitTicks(40);
             context.runOnClient(client ->
                     System.out.println("BENCH audio song=" + Lyrics.current() + " time=" + Lyrics.time()));
+
+            // The MP3 library must be inside the mod, and the lyrics database must answer.
+            context.runOnClient(client -> {
+                try (var in = SmokeTest.class.getResourceAsStream("/tone.mp3")) {
+                    var file = Lyrics.folder().resolve("tone.mp3");
+                    Files.write(file, in.readAllBytes());
+                    var decode = Class.forName("dev.aurora.lyrics.Audio")
+                            .getDeclaredMethod("decode", java.nio.file.Path.class);
+                    decode.setAccessible(true);
+                    Object pcm = decode.invoke(null, file);
+                    for (String part : new String[] {"samples", "channels", "rate"}) {
+                        var get = pcm.getClass().getDeclaredMethod(part);
+                        get.setAccessible(true);
+                        System.out.println("BENCH mp3 " + part + "=" + get.invoke(pcm));
+                    }
+                    String text = dev.aurora.lyrics.Fetch.find("Rick Astley - Never Gonna Give You Up.mp3");
+                    System.out.println("BENCH lrclib lines=" + (text == null ? 0 : text.lines().count()));
+                } catch (Exception e) {
+                    System.out.println("BENCH failed " + e + " " + e.getCause());
+                }
+            });
         }
     }
 }

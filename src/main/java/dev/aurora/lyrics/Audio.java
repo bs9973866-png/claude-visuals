@@ -13,27 +13,29 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.system.libc.LibCStdlib;
 
-/** Plays one .ogg file through the game's OpenAL device. */
+/** Plays one .ogg or .mp3 file through the game's OpenAL device. */
 final class Audio {
     private Audio() {}
 
-    record Pcm(ShortBuffer samples, int channels, int rate) {
+    record Pcm(ShortBuffer samples, int channels, int rate, Runnable release) {
         void free() {
-            LibCStdlib.free(samples);
+            release.run();
         }
     }
 
     private static int source, buffer;
 
-    /** Slow; call off the render thread. Returns null if the file is not Ogg Vorbis. */
+    /** Slow; call off the render thread. Returns null if the file cannot be read as audio. */
     static Pcm decode(Path file) throws IOException {
+        if (file.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".mp3")) return Mp3.decode(file);
         byte[] bytes = Files.readAllBytes(file);
         ByteBuffer data = MemoryUtil.memAlloc(bytes.length);
         try (MemoryStack stack = MemoryStack.stackPush()) {
             data.put(bytes).flip();
             IntBuffer channels = stack.mallocInt(1), rate = stack.mallocInt(1);
             ShortBuffer samples = STBVorbis.stb_vorbis_decode_memory(data, channels, rate);
-            return samples == null ? null : new Pcm(samples, channels.get(0), rate.get(0));
+            return samples == null ? null
+                    : new Pcm(samples, channels.get(0), rate.get(0), () -> LibCStdlib.free(samples));
         } finally {
             MemoryUtil.memFree(data);
         }
